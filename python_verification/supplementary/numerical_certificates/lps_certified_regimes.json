@@ -1,0 +1,132 @@
+{
+  "certificate_backend": "Exact rational interval arithmetic (fractions.Fraction RatIV) + 100-digit outward-rounded mpmath.iv + recursive Pratt primality proofs",
+  "verified_by": "python_verification/certify_explicit_primes.py",
+  "note": "Conservative summary using unmerged closure and standard C_pre upper bounds; see certificates/explicit_prime_certificates.json for the full 100-digit merged-closure and C_pre^half bounds reported in Table VI.",
+  "regimes": [
+    {
+      "name": "Qual-Beta2 (No Grassmann, No Mesh)",
+      "p0": 100000000000097,
+      "log2_p0": 46.507,
+      "k0_formula": "(p0-1)/16",
+      "beta_2D": 2.0,
+      "max_closure_upper_bound": 0.003073,
+      "beta_0_lower_bound": 618700.0,
+      "C_pre_upper_bound": 1.0000097,
+      "P_fail_log2_upper_bound": -232700000000.0,
+      "min_q0_mod8_5": 51600000000050053,
+      "q0_mod_8": 5
+    },
+    {
+      "name": "Clean-Beta2 (Large Margin Grassmann)",
+      "p0": 3000000209,
+      "log2_p0": 31.4823,
+      "k0_formula": "(p0-1)/16",
+      "beta_2D": 2.0,
+      "max_closure_upper_bound": 0.457807,
+      "beta_0_lower_bound": 11740000.0,
+      "C_pre_upper_bound": 1.0000006,
+      "P_fail_log2_upper_bound": -29998.45,
+      "min_q0_mod4p0_1": 204000014213,
+      "q0_mod_8": 5,
+      "L_at_q0": 57,
+      "R_at_q0": 6,
+      "K_over_N_at_q0": 0.0849
+    },
+    {
+      "name": "Tight-A (Canonical beta_2D=100)",
+      "p0": 2800000193,
+      "log2_p0": 31.3828,
+      "k0_formula": "(p0-1)/16",
+      "beta_2D": 100.0,
+      "max_closure_upper_bound": 0.996394,
+      "beta_0_lower_bound": 10958000.0,
+      "C_pre_upper_bound": 1.0000004,
+      "P_fail_log2_upper_bound": -27998.74,
+      "min_q0_mod4p0_1": 201600013897,
+      "q0_mod_8": 1,
+      "L_at_q0": 9,
+      "R_at_q0": 4,
+      "K_over_N_at_q0": 0.1176
+    },
+    {
+      "name": "Tight-B (Canonical beta_2D=2)",
+      "p0": 1420000721,
+      "log2_p0": 30.4032,
+      "k0_formula": "(p0-1)/16",
+      "beta_2D": 2.0,
+      "max_closure_upper_bound": 0.967198,
+      "beta_0_lower_bound": 5557000.0,
+      "C_pre_upper_bound": 1.0000011,
+      "P_fail_log2_upper_bound": -14198.62,
+      "min_q0_mod4p0_1": 323760164389,
+      "q0_mod_8": 5,
+      "L_at_q0": 60,
+      "R_at_q0": 6,
+      "K_over_N_at_q0": 0.0818
+    },
+    {
+      "name": "Tight-C (Rate 3/16, beta_2D=2)",
+      "p0": 438000049,
+      "log2_p0": 28.7064,
+      "k0_formula": "3*(p0-1)/16",
+      "beta_2D": 2.0,
+      "max_closure_upper_bound": 0.997912,
+      "beta_0_lower_bound": 860710.0,
+      "C_pre_upper_bound": 1.000007,
+      "P_fail_log2_upper_bound": -4379.7,
+      "min_q0_mod4p0_1": 1752000197,
+      "q0_mod_8": 5,
+      "L_at_q0": 41,
+      "R_at_q0": 6,
+      "K_over_N_at_q0": 0.1049
+    },
+    {
+      "name": "Tight-D (Minimum Certified Prime, beta_2D=1.02)",
+      "p0": 342000097,
+      "log2_p0": 28.3494,
+      "k0_formula": "3*(p0-1)/16",
+      "beta_2D": 1.02,
+      "max_closure_upper_bound": 0.989082,
+      "beta_0_lower_bound": 672060.0,
+      "C_pre_upper_bound": 1.0001548,
+      "P_fail_log2_upper_bound": -3419.44,
+      "min_q0_mod4p0_1": 28728008149,
+      "q0_mod_8": 5,
+      "L_at_q0": 1866,
+      "R_at_q0": 11,
+      "K_over_N_at_q0": 0.0825
+    }
+  ],
+  "sharpness_witness_fail": {
+    "p_low": 335000033,
+    "beta_2D": 1.02,
+    "max_closure_lower_bound": 1.009748
+  },
+  "rank_union_threshold_baseline": {
+    "single_r_expression": "0.3814 * r * n - 2 * r * log2(2*n) - log2(4*(r+1)) for r = 16",
+    "post_union_expression": "0.3814 * r * n - 2 * r * log2(2*n) - log2(4*(r+1)) - log2(2*k0 - 15) over 16 <= r <= 2*k0",
+    "slope_exact_lower_bound": "> 0.38155444 (strictly > 0.3814)",
+    "certified_thresholds": {
+      "gt_3_50_n": {
+        "basis": "single_r",
+        "valid_for_n_ge": 96,
+        "fails_at_n": 95
+      },
+      "gt_5_00_n": {
+        "basis": "single_r",
+        "valid_for_n_ge": 269,
+        "fails_at_n": 268
+      },
+      "gt_6_00_n": {
+        "basis": "post_union",
+        "valid_for_n_ge": 4224,
+        "fails_at_n": 4223
+      },
+      "gt_6_08_n": {
+        "basis": "post_union",
+        "valid_for_n_ge": 22903,
+        "fails_at_n": 22902
+      }
+    }
+  }
+}

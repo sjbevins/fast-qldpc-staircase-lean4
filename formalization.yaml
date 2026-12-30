@@ -1,0 +1,215 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance"
+  description: >-
+    Formalizes Theorem 1 of "Linear-Size, Logarithmic-Depth qLDPC Codes with
+    Almost-Linear Distance": conditional solely on an explicit two-sided
+    lossless free-group bipartite vertex expander hypothesis
+    (FastQLDPC.HLMRZLosslessFactory, corresponding to Hsieh, Lubotzky, Mohanty,
+    Reiner, and Zhang, FOCS 2025, arXiv:2504.15087), there exists an infinite
+    family of binary CSS lifted-product codes LP_G(H_1, H_2) over F_2[G] on
+    N -> infinity physical qubits achieving constant rate K/N > 1/13, sharp
+    two-sided distance Theta(N / log_2^2 N) with explicit minimizing operator
+    witnesses, bounded check weights and qubit degrees (w_0, q_0), an exact
+    zero-workspace (a = 0) Clifford encoder over {H, S, CNOT} of depth
+    O(log_2 N) and gate count O(N), and the matching causal light-cone depth
+    lower bound 2^t >= min(d_X, d_Z) for arbitrary zero-workspace U(2)/U(4)
+    encoding circuits. The accompanying preprint's Theorems 2-5 and Appendices
+    A-C (weight-5 cone reduction, LPS Ramanujan instantiation removing HLMRZ,
+    explicit-prime certificates, and staircase impossibility theorems) are
+    analytic/Python results outside the Lean 4 formalization.
+  authors:
+    - "Samuel Bevins"
+    - "Yunus Bidav"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Samuel Bevins"
+    - "Yunus Bidav"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "math.CO"
+  msc2020:
+    - "81P70"
+    - "94B05"
+    - "05C48"
+    - "05C15"
+    - "20C05"
+
+sources:
+  - title: "Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance"
+    authors:
+      - "Samuel Bevins"
+      - "Yunus Bidav"
+    type: "original-proof"
+    location: "manuscript/fast_qldpc_staircase_preprint.pdf"
+    relationship: "other"
+    note: >-
+      Original result presented jointly by this Lean 4 formalization and the
+      bundled preprint (currently in preparation for arXiv). Only Theorem 1
+      (Sections II-III) is formalized in Lean 4; Theorems 2-5 and Appendices
+      A-C are analytic results with separate Python checks for Theorems 2-3B.
+  - title: "Explicit lossless vertex expanders"
+    authors:
+      - "Jun-Ting Hsieh"
+      - "Alexander Lubotzky"
+      - "Sidhanth Mohanty"
+      - "Assaf Reiner"
+      - "Rachel Yun Zhang"
+    id: "arXiv:2504.15087"
+    type: "paper"
+    location: "https://arxiv.org/abs/2504.15087"
+    relationship: "background"
+    note: >-
+      FOCS 2025; Theorems 2.2 and 3.5 supply the free PSL_2(F_q) two-sided
+      lossless vertex expander family passed as the explicit typed hypothesis
+      FastQLDPC.HLMRZLosslessFactory (no custom global axiom is declared).
+  - title: "Linear-time encodable and decodable quantum error-correcting codes"
+    authors:
+      - "Adam Wills"
+      - "Ting-Chun Lin"
+      - "Rachel Yun Zhang"
+      - "Min-Hsiu Hsieh"
+    id: "arXiv:2603.04543"
+    type: "paper"
+    location: "https://arxiv.org/abs/2603.04543"
+    relationship: "background"
+    note: >-
+      FOCS 2026; poses Open Problem 3 (https://qiqc-op.com/problem/op_62c9d73ced040f87/)
+      on linear-size, logarithmic-depth encoders for good qLDPC codes, which
+      this construction partially addresses at distance Theta(N / log_2^2 N).
+  - title: "Theory of low-weight quantum codes"
+    authors:
+      - "F. Wei"
+      - "Z. Han"
+      - "A. Y. He"
+      - "Z. Li"
+      - "Z.-W. Liu"
+    id: "arXiv:2601.19848"
+    type: "paper"
+    location: "https://arxiv.org/abs/2601.19848"
+    relationship: "background"
+    note: >-
+      Poses the weight-four square-root distance conjecture
+      (https://qiqc-op.com/problem/op_ad474bf3083462b6/), during whose
+      exploration the staircase lifted-product construction was discovered.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalizes Theorem 1 (Sections II-III of the bundled preprint) in full
+    under Lean v4.36.0 and Mathlib4 (commit fc4f59e5), conditional solely on
+    the explicit hypothesis FastQLDPC.HLMRZLosslessFactory (used only in
+    Proposition III.1 / FastQLDPC.Expander.AlignedLevels; the other six
+    intermediate pillars are unconditional). Not formalized in Lean 4: the
+    explicit PSL_2(F_q) isomorphism beyond 2|G(q)| + q = q^3, classical
+    polynomial-time compilation and prime-gap density (Section IV.D), the
+    analytic rate upper bound K/N <= 2/17 (Remark II.3), the weight-5 cone
+    reduction (Theorem 2, Corollary V.2), the LPS Ramanujan instantiation
+    removing HLMRZ (Theorem 3, Appendix B), finite staircase benchmarks
+    (Appendix C), and the impossibility theorems A1-A2 (Theorems 4-5).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon (xhigh)"
+      framework: "Antigravity multi-agent swarm"
+      tool_setup: >-
+        Multi-agent research and Lean 4 formalization workflow using Lean
+        v4.36.0, Mathlib4, lake comparator, leanchecker, con-ron, and nanoda.
+      prompting_notes: >-
+        Authors directed the research along the (w, T) code-parameter axis
+        extending arXiv:2601.19848; the agent swarm accidentally discovered
+        the fill-in-free staircase lifted-product construction while exploring
+        op_ad474bf3083462b6 and assisted with Lean 4 proof search and
+        refactoring.
+  notes: >-
+    The human authors directed the research program, audited the specification
+    and proofs against the manuscript (docs/formalization.md), and take full
+    responsibility for every mathematical and formal claim. AI assistance is
+    credited exclusively here and in README.md, never as human authorship.
+
+fidelity:
+  divergences: >-
+    FastQLDPC.HLMRZLosslessFactory quantifies over finite groups G(q) obeying
+    2|G(q)| + q = q^3 rather than an explicit PSL_2(F_q) isomorphism (strictly
+    weaker assumption for proving Theorem 1). Theorem 1 omits classical
+    polynomial-time compilation, prime-gap density (Section IV.D), and the
+    analytic upper rate bound K/N <= 2/17 (Remark II.3). Theorems 2-5 and
+    Appendices A-C of the bundled preprint are outside the Lean formalization.
+    Example II.5 draws right-then-left shears while Encoder.StaircaseCNOT
+    composes the commuting left-then-right order.
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Samuel Bevins"
+    - "Yunus Bidav"
+  notes: >-
+    Human review of Challenge.lean / FastQLDPC/Spec.lean and 1-to-1
+    manuscript-to-Lean proof-route alignment recorded in docs/formalization.md.
+    CI verifies Lean v4.36.0 compilation (0 errors, 0 warnings), lake
+    comparator against Challenge.lean using Lean's kernel plus con-ron and
+    nanoda, leanchecker --fresh, strict axiom footprint [propext,
+    Classical.choice, Quot.sound], and 0 forbidden declarations.
+
+alignment:
+  namespace: "FastQLDPC"
+  statements:
+    - source: "Theorem 1 (Sec. I.B, III.D)"
+      lean: "FastQLDPC.main_theorem"
+      module: "FastQLDPC.Main"
+      status: "proved"
+      note: >-
+        Compared directly against Challenge.lean via comparator.json;
+        conditional solely on FastQLDPC.HLMRZLosslessFactory.
+    - source: "Proposition II.1 (Sec. II.B)"
+      lean: "FastQLDPC.adjoint_duality"
+      module: "FastQLDPC.Algebra.AdjointDuality"
+      status: "proved"
+      note: "Unconditional cyclic-trace adjoint duality."
+    - source: "Lemma II.2 (Sec. II.C)"
+      lean: "FastQLDPC.staircase_elimination"
+      module: "FastQLDPC.Algebra.StaircaseElim"
+      status: "proved"
+      note: "Unconditional zero-fill-in elimination and K/N > 1/13."
+    - source: "Theorem II.4 (Sec. II.D)"
+      lean: "FastQLDPC.clifford_encoder"
+      module: "FastQLDPC.Encoder.CliffordEncoder"
+      status: "proved"
+      note: "Unconditional locality and zero-workspace Clifford encoder."
+    - source: "Proposition II.6 (Sec. II.F)"
+      lean: "FastQLDPC.light_cone_depth_lower_bound"
+      module: "FastQLDPC.LightCone.DepthLowerBound"
+      status: "proved"
+      note: "Unconditional causal light-cone bound 2^t >= min(d_X, d_Z)."
+    - source: "Proposition III.1 (Sec. III.A)"
+      lean: "FastQLDPC.aligned_lossless_levels"
+      module: "FastQLDPC.Expander.AlignedLevels"
+      status: "proved"
+      note: "Conditional on FastQLDPC.HLMRZLosslessFactory (arXiv:2504.15087)."
+    - source: "Lemma III.2 and Theorem III.3 (Sec. III.B)"
+      lean: "FastQLDPC.local_quantitative_cleaning"
+      module: "FastQLDPC.Distance.LocalCleaning"
+      status: "proved"
+      note: "Unconditional local expansion and quantitative cleaning."
+    - source: "Theorem III.4 (Sec. III.C)"
+      lean: "FastQLDPC.global_distance_bounds"
+      module: "FastQLDPC.Distance.GlobalDistance"
+      status: "proved"
+      note: "Unconditional global contraction and u|G| + 1 upper bound."
+
+acknowledgements: >-
+  We thank the Mathlib4 community and the Lean FRO (including Comparator
+  tooling) for open-source verification infrastructure, and acknowledge
+  the Gemini 4 Neon (xhigh) agent swarm for the accidental discovery of the
+  construction and assistance with Lean 4 proof search.

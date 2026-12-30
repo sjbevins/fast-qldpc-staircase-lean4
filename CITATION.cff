@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance: Lean 4 Formalization and Verification Suite"
+message: "If you use this Lean 4 formalization or the accompanying Python verification suite, please cite the accompanying manuscript and repository."
+type: software
+authors:
+  - family-names: Bevins
+    given-names: Samuel
+    affiliation: "Department of Physics, William & Mary"
+  - family-names: Bidav
+    given-names: Yunus
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/sjbevins/fast-qldpc-staircase-lean4"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-30"
+keywords:
+  - quantum error correction
+  - quantum LDPC codes
+  - lifted product codes
+  - Clifford circuits
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: article
+  title: "Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance"
+  authors:
+    - family-names: Bevins
+      given-names: Samuel
+      affiliation: "Department of Physics, William & Mary"
+    - family-names: Bidav
+      given-names: Yunus
+      affiliation: "Independent Researcher"
+  year: 2026
+  notes: "Preprint; arXiv identifier to be added upon submission."
