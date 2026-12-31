@@ -2,6 +2,7 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue.svg)](lean-toolchain)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![CI](https://github.com/sjbevins/fast-qldpc-staircase-lean4/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/sjbevins/fast-qldpc-staircase-lean4/actions/workflows/lean_ci.yml)
 
 This repository contains the Lean 4 formalization of **Theorem 1**, the bundled manuscript preprint ([`manuscript/fast_qldpc_staircase_preprint.pdf`](manuscript/fast_qldpc_staircase_preprint.pdf)), and the companion Python verification scripts ([`python_verification/`](python_verification/README.md)). The manuscript is currently being prepared for upload to **arXiv**; comments, critiques, and bug reports on either the Lean 4 formalization or the natural-language proof are warmly welcomed via [GitHub Issues](https://github.com/sjbevins/fast-qldpc-staircase-lean4/issues). For a line-by-line guide to `Spec.lean` and the correspondence with Sections II–III of the paper, see [`docs/formalization.md`](docs/formalization.md).
 
@@ -136,3 +137,13 @@ We credit the **Gemini 4 Neon (`xhigh`)** agent swarm for this accidental discov
 
 - **Samuel Bevins** — Department of Physics, William & Mary
 - **Yunus Bidav** — Independent Researcher
+
+## Companion Formalizations
+
+This repository is part of the five-paper [**Lean 4 qLDPC Formalization Suite**](https://github.com/sjbevins/qldpc-lean4-suite) ([interactive verification portal](https://sjbevins.github.io/qldpc-lean4-suite/)):
+
+- **$(System.Collections.Hashtable.Repo)** *(this repository)* — Linear-size, log-depth qLDPC encoders with almost-linear distance
+- [**$(System.Collections.Hashtable.Repo)**](https://github.com/sjbevins/css-systole-cut-lean4) — Per-class systole–cut inequality for graph-like CSS codes
+- [**$(System.Collections.Hashtable.Repo)**](https://github.com/sjbevins/qldpc-depth-hierarchy-lean4) — Fixed-depth algebraic encoding hierarchy and Bell-Ricochet separation
+- [**$(System.Collections.Hashtable.Repo)**](https://github.com/sjbevins/qldpc-encoding-barriers-lean4) — Four structural encoding barriers for asymptotically good CSS qLDPC codes
+- [**$(System.Collections.Hashtable.Repo)**](https://github.com/sjbevins/qldpc-energy-barrier-presentation-lean4) — Presentation-dependent energy-barrier collapse and cycle-fibre bounds
