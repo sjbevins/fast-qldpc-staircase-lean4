@@ -1,0 +1,139 @@
+% Fig. 2: Non-Abelian commuting square, chimney-pyramid factor H_s, and (D+1)x(D+1) array
+% Restrained academic palette (Ink/Gray + Navy + sparse Crimson), outward symmetric braces, zero clutter
+\documentclass[border=6pt]{standalone}
+\input{styles.tex}
+\begin{document}
+\begin{tikzpicture}[pub]
+
+% =============================================================== (a) ======
+\node[anchor=west] at (0,5.22) {\panel{a}\; Commuting $2$-cell square};
+
+\begin{scope}[shift={(0.92,1.64)}]
+  \fill[ShadeA!80] (0,0) rectangle (3.30,2.35);
+  \coordinate (A)  at (0,2.35);
+  \coordinate (B)  at (3.30,2.35);
+  \coordinate (C)  at (0,0);
+  \coordinate (Dd) at (3.30,0);
+  \draw[larrow] (A) -- node[above=2.5pt, slbl, text=Navy] {left $\cdot\, a$} (B);
+  \draw[larrow] (C) -- node[below=2.5pt, slbl, text=Navy] {left $\cdot\, a$} (Dd);
+  \draw[rarrow] (A) -- node[left=2.5pt, slbl, text=Crimson] {right $\cdot\, b$} (C);
+  \draw[rarrow] (B) -- node[right=2.5pt, slbl, text=Crimson] {right $\cdot\, b$} (Dd);
+  \foreach \pt in {A,B,C,Dd} {
+    \fill[Ink] (\pt) circle (1.45pt);
+  }
+  \node[anchor=south east, inner sep=2.5pt, font=\scriptsize] at (A) {$g$};
+  \node[anchor=south west, inner sep=2.5pt, font=\scriptsize] at (B) {$a g$};
+  \node[anchor=north east, inner sep=2.5pt, font=\scriptsize] at (C) {$g b$};
+  \node[anchor=north west, inner sep=2.2pt, font=\scriptsize, align=left] at (Dd) {$(ag)b$\\[-1pt]$=\,a(gb)$};
+  \node[align=center, font=\footnotesize, text=Ink] at (1.65,1.175)
+    {$2$-cell ($X$-check)\\[1pt]$\partial_1 \partial_2 = 0$};
+\end{scope}
+
+\node[font=\footnotesize, text=InkGray] at (2.57,0.72)
+  {Edges $=$ qubits, corners $=$ $Z$-checks};
+
+% =============================================================== (b) ======
+\draw[hair] (5.58,0.12) -- (5.58,5.42);
+\node[anchor=west] at (5.84,5.22) {\panel{b}\; Staircase factor $H_s$ ($L{=}3,\,\Rpyr{=}2,\,D{=}5$)};
+
+\begin{scope}[shift={(6.82,0.88)}]
+  \draw[thinl] (0,0) rectangle (5.83,3.70);
+
+  % Pyramid rows (R5, R4) — light neutral gray ShadeB
+  \draw[draw=Ink, fill=ShadeB!75, line width=0.6pt] (0,2.52) rectangle (2.00,3.70);
+  \node[font=\footnotesize, text=Ink, align=center] at (1.00,3.11) {$M_5$\\[-1pt]{\scriptsize $I_2{\otimes}M_{\mathrm{pyr}}$}};
+  \draw[draw=Ink, fill=white, line width=0.6pt] (2.00,2.52) rectangle (3.15,3.70);
+  \node[font=\footnotesize] at (2.575,3.11) {$I_{n_4}$};
+
+  \draw[draw=Ink, fill=ShadeB!75, line width=0.6pt] (2.00,1.86) rectangle (3.15,2.52);
+  \node[font=\scriptsize, text=Ink] at (2.575,2.19) {$M_4$};
+  \draw[draw=Ink, fill=white, line width=0.6pt] (3.15,1.86) rectangle (3.82,2.52);
+  \node[font=\scriptsize] at (3.485,2.19) {$I_{n_3}$};
+
+  % Chimney rows (R3, R2, R1) — lighter neutral gray ShadeA
+  \draw[draw=Ink, fill=ShadeA, line width=0.6pt] (3.15,1.24) rectangle (3.82,1.86);
+  \node[font=\scriptsize, text=Ink] at (3.485,1.55) {$M_3$};
+  \draw[draw=Ink, fill=white, line width=0.6pt] (3.82,1.24) rectangle (4.49,1.86);
+  \node[font=\scriptsize] at (4.155,1.55) {$I_{n_2}$};
+
+  \draw[draw=Ink, fill=ShadeA, line width=0.6pt] (3.82,0.62) rectangle (4.49,1.24);
+  \node[font=\scriptsize, text=Ink] at (4.155,0.93) {$M_2$};
+  \draw[draw=Ink, fill=white, line width=0.6pt] (4.49,0.62) rectangle (5.16,1.24);
+  \node[font=\scriptsize] at (4.825,0.93) {$I_{n_1}$};
+
+  \draw[draw=Ink, fill=ShadeA, line width=0.6pt] (4.49,0) rectangle (5.16,0.62);
+  \node[font=\scriptsize, text=Ink] at (4.825,0.31) {$M_1$};
+  \draw[draw=Ink, fill=white, line width=0.6pt] (5.16,0) rectangle (5.83,0.62);
+  \node[font=\scriptsize] at (5.495,0.31) {$I_{n_0}$};
+
+  % Clean zero labels
+  \node[font=\small, text=InkGray] at (1.50,0.95) {$0$};
+  \node[font=\small, text=InkGray] at (4.78,2.20) {$0$};
+
+  % Single dashed Navy pivot outline + unboxed label
+  \draw[Navy, densely dashed, line width=1.0pt] (2.02,0.02) rectangle (5.81,3.68);
+  \node[font=\scriptsize, text=Navy, anchor=center] at (4.78,3.12) {$U_s$ (inv.)};
+
+  % Column headers
+  \node[font=\scriptsize] at (1.00,3.92) {$C_5\,(4u)$};
+  \node[font=\scriptsize] at (2.575,3.92) {$C_4\,(2u)$};
+  \node[font=\scriptsize] at (3.485,3.92) {$C_3$};
+  \node[font=\scriptsize] at (4.155,3.92) {$C_2$};
+  \node[font=\scriptsize] at (4.825,3.92) {$C_1$};
+  \node[font=\scriptsize] at (5.495,3.92) {$C_0$};
+
+  % Outward-pointing left braces (brace, bottom->top) at exact x = -0.16 matching bottom y = -0.16
+  \draw[brace] (-0.16,1.89) -- (-0.16,3.67)
+    node[midway, left=5pt, font=\scriptsize, text=Ink, align=right] {Pyr.\\[-1pt]$\times 2$};
+  \draw[brace] (-0.16,0.03) -- (-0.16,1.83)
+    node[midway, left=5pt, font=\scriptsize, text=Ink, align=right] {Chim.\\[-1pt]$u$};
+
+  % Outward-pointing bottom braces (mbrace, left->right) at exact y = -0.16
+  \draw[mbrace] (0,-0.16) -- (1.96,-0.16)
+    node[midway, below=5pt, font=\scriptsize, text=Ink, align=center] {$K_{\mathrm{top}}{=}C_D$\\[-1pt]($n_D$ cols)};
+  \draw[mbrace] (2.04,-0.16) -- (5.83,-0.16)
+    node[midway, below=5pt, font=\scriptsize, text=Navy, align=center] {pivot $U_s$ ($m_{\mathrm{tot}}{\times}m_{\mathrm{tot}}$)};
+\end{scope}
+
+% =============================================================== (c) ======
+\draw[hair] (13.06,0.12) -- (13.06,5.42);
+\node[anchor=west] at (13.32,5.22) {\panel{c}\; $(D{+}1)\times(D{+}1)$ cell grid};
+
+\begin{scope}[shift={(14.18,0.88)}]
+  \def\s{0.62}
+  % Restrained shading: gray borders, white interior, NavyTint ONLY on logical corner K
+  \fill[ShadeA]   (0,0) rectangle (6*\s,\s);
+  \fill[ShadeA]   (0,\s) rectangle (\s,6*\s);
+  \fill[white]    (\s,\s) rectangle (6*\s,6*\s);
+  \fill[NavyTint] (5*\s,5*\s) rectangle (6*\s,6*\s);
+
+  \draw[medl] (0,0) rectangle (6*\s,6*\s);
+  \foreach \i in {1,2,3,4,5} {
+    \draw[hair] (\i*\s,0) -- (\i*\s,6*\s);
+    \draw[hair] (0,\i*\s) -- (6*\s,\i*\s);
+  }
+  \draw[thinl] (\s,0) -- (\s,6*\s) (0,\s) -- (6*\s,\s);
+  \draw[medl, densely dashed] (4*\s,\s) -- (4*\s,6*\s) (\s,4*\s) -- (6*\s,4*\s);
+
+  % Crisp shape labels (white mask only under gridline-crossing (1,1),(1,2),(2,1),(2,2))
+  \node[font=\scriptsize, text=Ink, fill=white, inner sep=1.2pt] at (2.5*\s,2.5*\s) {$(1,1)$};
+  \node[font=\scriptsize, text=Ink, fill=white, inner sep=1.2pt] at (5.0*\s,2.5*\s) {$(1,2)$};
+  \node[font=\scriptsize, text=Ink, fill=white, inner sep=1.2pt] at (2.5*\s,5.0*\s) {$(2,1)$};
+  \node[font=\scriptsize, text=Ink, fill=white, inner sep=1.2pt] at (5.0*\s,4.5*\s) {$(2,2)$};
+
+  \draw[Navy, line width=1.15pt] (5*\s,5*\s) rectangle (6*\s,6*\s);
+  \node[font=\scriptsize\bfseries, text=Navy] at (5.5*\s,5.5*\s) {$K$};
+
+  \node[font=\scriptsize, text=InkGray, fill=ShadeA, inner sep=1.2pt] at (3.5*\s,0.5*\s) {row $p{=}0$};
+  \node[font=\scriptsize, text=InkGray, fill=ShadeA, inner sep=1.2pt, rotate=90] at (0.5*\s,3.5*\s) {col $r{=}0$ (1D)};
+
+  \foreach \i in {0,1,2,3,4,5} {
+    \node[font=\scriptsize] at ({(\i+0.5)*\s},-0.22) {$\i$};
+    \node[font=\scriptsize] at (-0.22,{(\i+0.5)*\s}) {$\i$};
+  }
+  \node[font=\scriptsize, text=InkGray] at (3*\s,-0.58) {column slice $r$};
+  \node[font=\scriptsize, text=InkGray, rotate=90] at (-0.58,3*\s) {row slice $p$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

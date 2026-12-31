@@ -1,0 +1,206 @@
+% =============================================================================
+% sections/sec03_lossless_distance.tex — Section III: Lossless Expansion & Distance
+% Lean 4 Core (Prop. III.1 conditional on HLMRZ; Lem. III.2, Thm. III.3, Thm. III.4
+% 100% unconditional; Assembly of Theorem 1)
+% =============================================================================
+\section{Lossless Expansion, Local Cleaning, and Sharp \texorpdfstring{$\Theta(N/\log_2^2 N)$}{Theta(N / log\^{}2 N)} Distance}
+\label{sec:lossless}
+
+\paragraph*{Geometric and Homological Picture.}
+Think of a $Z$-syndrome-free $X$-error $(X, Y) \in \ker\partial_1$ as a $1$-cycle drawn on the $(D + 1) \times (D + 1)$ grid of Fig.~\ref{fig:staircase}(c). To prove $d_X(\mathcal{Q}) \ge T_0$, we must show that every $1$-cycle of Hamming weight below $T_0$ is actually a $2$-boundary $(X, Y) = \partial_2(W)$, so it represents the trivial logical operator. We equip each slice with a pair of free-$\PSL_2(\Fq)$ two-sided \emph{lossless vertex expanders} having a deliberate degree asymmetry ($d_B \ge 48 D_{\max, A}$). Inside any single cell below the linear-in-$|G|$ threshold $T_0 = \alpha_0 |G|$, we repeatedly add local $2$-boundaries $\partial_2(Z)$---staying in the exact same homology class---to shrink a weighted integer potential until reaching a local minimum. Unique-neighbor expansion and Hall's marriage theorem guarantee that the surviving weight on the cell is paid for by a boundary syndrome $24$ times larger, while keeping the shift weight $|Z|$ below $(|Y| + |Y'|)/90$. Applying this single-cell estimate directly to a \emph{globally minimum-weight} nontrivial $1$-cycle avoids sequential spillover induction altogether: every interior cell contracts its own weight by a factor of $22$, and summing across row $p$ forces $2 R_p \le R_{p-1}$, so $2^D R_D \le R_0 < T_0 \le 2^L \le 2^D$ kills the top slice $X_{D, \cdot} = 0$ and collapses the entire cycle into $\im\partial_2$. Conversely, a single leaf at the top of the doubling pyramid hosts a nontrivial local $1$-cycle of weight at most $u |G| + 1 = O(N/\log_2^2 N)$, proving that $\Theta(N/\log_2^2 N)$ is sharp.
+
+\subsection{Aligned Two-Sided Lossless Level Maps on \texorpdfstring{$\PSL_2(\Fq)$}{PSL\_2(F\_q)}}
+\label{sec:lossless-maps}
+
+Intuitively, a \emph{two-sided lossless vertex expander} is a bipartite graph where every small vertex subset on either side fans out to nearly as many distinct neighbors as it has outgoing edges, leaving almost no collisions. Making the right-factor graph $Z_B$ at least $48\times$ denser than $Z_A$ puts horizontal and vertical boundary flips on unequal footing so they do not cancel each other during local cleaning.
+
+A free-$G$ bipartite graph $Z = (G \times [d_L],\, G \times [d_R],\, \mathrm{adj})$ is $(w_L, w_R)$-\emph{biregular} if every left vertex has degree $w_L$ and every right vertex has degree $w_R$, and \emph{two-sided $(c, \varepsilon)$-lossless} if every left subset $S$ with $|S| < c |G| d_L$ satisfies $|N(S)| \ge (1 - \varepsilon) w_L |S|$ and every right subset $T$ with $|T| < c |G| d_R$ satisfies $|N(T)| \ge (1 - \varepsilon) w_R |T|$. Recording its adjacencies as $\calR = \Ftwo[G]$ matrices gives the left-step and right-step operators
+\begin{widetext}
+\begin{equation}
+\label{eq:graph-mats}
+(M_A(Z))_{i', i, h} := \mathbf{1}\bigl[Z.\mathrm{adj}((1_G, i), (h^{-1}, i'))\bigr] \in \calR^{d_R \times d_L},
+\quad
+(M_B(Z))_{j, j', h} := \mathbf{1}\bigl[Z.\mathrm{adj}((1_G, j), (h, j'))\bigr] \in \calR^{d_L \times d_R}.
+\end{equation}
+\end{widetext}
+
+Hsieh, Lubotzky, Mohanty, Reiner, and Zhang~\cite{HLMRZ2025} (Theorem~2.2, Section~3, and Appendix~A, ``Free group action and good quantum LDPC codes'') constructed explicit families of free-$\PSL_2(\Fq)$ two-sided lossless vertex expanders at any fixed aspect ratio $\beta_{\mathrm{ar}} \in \{1, 1/2\}$ and losslessness $\varepsilon > 0$. In our Lean~4 formalization (Section~\ref{sec:lean}), this external result enters as the single typed hypothesis \texttt{HLMRZLosslessFactory}, whose clauses mirror Ref.~\cite{HLMRZ2025} directly: finite groups $G(q)$ obeying $2|G(q)| + q = q^3$ (Section~3), regime parameters $(\varepsilon, \beta_{\mathrm{ar}}) \mapsto (r, d_0)$ and two-sided $(c, \varepsilon)$-lossless biregularity (Theorem~2.2), balanced aspect-ratio multiplicities $D_L d_{L, g} = D_R d_{R, g}$ for square and $2{:}1$ level maps (Appendix~A), and common arithmetic-progression primes $q \equiv 1 \pmod{4\prod p}$ (Lemmas~2.8, 4.8, and~4.10). Proposition~\ref{prop:lean-P1} is the only milestone in the entire formal proof tree that invokes it.
+
+\begin{proposition}[Four Aligned Lossless Level Maps on a Common Group]
+\label{prop:lean-P1}
+Assuming the free-$\PSL_2(\Fq)$ lossless expander factory of Ref.~\cite{HLMRZ2025}, there exist universal constants $u, r_0, c_0 \in \mathbb{N}$ ($1 \le u$, $1 \le c_0 \le r_0$, $96 \le r_0$) and $\alpha_0 > 0$ such that for every target group order $\ell_{\min} \in \mathbb{N}$, there exists a finite group $G = \PSL_2(\Fq)$ with $|G| \ge \ell_{\min}$ supporting, for all $L, \Rpyr \ge 1$, a chimney--pyramid staircase pair $(H_1, H_2)$ (with 1-based level maps $M_p^{(s)} \in \calR^{n_{p-1} \times n_p}$ for $1 \le p \le D = L + \Rpyr$) whose chimney ($1 \le p \le L$) and pyramid ($L < p \le D$) level maps are block-diagonal replications of four aligned simple two-sided lossless free-$G$ graphs $(Z_{A1}, Z_{A2}, Z_{B1}, Z_{B2})$ obeying:
+\begin{enumerate}
+\item vertex multiplicities $u_1, u_2, v_1, v_2$ dividing $u$, with left--right dimensions $(d_L, d_R)$ equal to $(u_1, u_1)$, $(2 u_2, u_2)$, $(v_1, v_1)$, and $(v_2, 2 v_2)$, respectively;
+\item asymmetric biregularities $d_{A1}, d_{A2}, d_{B1}, d_{B2} \ge 96$ with graph degrees $(d_{A1}, d_{A1})$ for $Z_{A1}$, $(d_{A2}, 2 d_{A2})$ for $Z_{A2}$, $(d_{B1}, d_{B1})$ for $Z_{B1}$, and $(2 d_{B2}, d_{B2})$ for $Z_{B2}$ (reverse of $Z_{A2}$), setting $D_{\max, A} := \max(d_{A1}, 2 d_{A2})$ and $d_{B1}, d_{B2} \ge 48 D_{\max, A}$;
+\item two-sided $(c, \varepsilon)$-losslessness with constants $c_{A1}, c_{A2}, c_{B1}, c_{B2} > 0$, $\varepsilon_{A1} = \varepsilon_{A2} = 1/96$, and $\varepsilon_{B1} = \varepsilon_{B2} = 1/(48 D_{\max, A})$;
+\item $r_0 = \max(d_{A1}, 2 d_{A2}, d_{B1}, 2 d_{B2})$, $c_0 = \max(d_{A1}, d_{A2}, d_{B1}, d_{B2})$, and threshold constant $\alpha_0 = c_{\min} u_{\min} w_{\min} / (2 r_0^2)$, where $c_{\min} := \min(c_{A1}, c_{A2}, c_{B1}, c_{B2})$, $u_{\min} := \min(u_1, u_2, v_1, v_2)$, and $w_{\min} := \min(d_{A1}, d_{A2}, d_{B1}, d_{B2})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+First fix $\varepsilon_A = 1/96$ and invoke Ref.~\cite{HLMRZ2025} at aspect ratios $\beta_{\mathrm{ar}} = 1$ (square, chimney) and $\beta_{\mathrm{ar}} = 1/2$ ($2{:}1$, pyramid) to obtain $Z_{A1}, Z_{A2}$ of degrees $(d_{A1}, d_{A1})$ and $(d_{A2}, 2 d_{A2})$ with expansion constants $c_{A1}, c_{A2} \in (0, 1)$ and required prime congruence lists $P_{A1}, P_{A2}$. Next set $D_{\max, A} = \max(d_{A1}, 2 d_{A2})$, choose the much tighter losslessness $\varepsilon_B = (48 D_{\max, A})^{-1}$, and invoke Ref.~\cite{HLMRZ2025} again at $\beta_{\mathrm{ar}} = 1, 1/2$ with base degrees $\ge 48 D_{\max, A}$ to obtain $Z_{B1}, Z_{B2}$ (with degrees $(d_{B1}, d_{B1})$ and $(2 d_{B2}, d_{B2})$, constants $c_{B1}, c_{B2} \in (0, 1)$) and prime lists $P_{B1}, P_{B2}$. Letting $P := \prod (P_{A1} \cup P_{A2} \cup P_{B1} \cup P_{B2})$ (a finite product of primes $\equiv 1 \pmod 4$), Dirichlet's theorem on primes in arithmetic progressions supplies arbitrarily large primes $q \equiv 1 \pmod{4 P}$ with $q^2 > 4 P$, realizing all four expanders on the \emph{same} group $G = \PSL_2(\Fq)$. Finally, setting $u := \operatorname{lcm}(u_1, u_2, v_1, v_2)$ replicates each map block-diagonally so every slice boundary $p \in \{0, \dots, D\}$ aligns identically.
+\end{proof}
+
+\subsection{Exact-Hamming Local Homological Cleaning}
+\label{sec:lossless-clean}
+
+Once an asymmetric lossless pair $(Z_A, Z_B)$ is in place, the local cleaning argument needs \emph{no} spectral theory and \emph{no} random local codes. Two elementary graph-theoretic consequences of lossless vertex expansion do all the work: \emph{unique-neighbor expansion} (neighbors seen only once cannot cancel mod~$2$) and \emph{Hall ownership} (matching each active edge to an adjacent flip vertex with very few misses).
+
+Throughout this subsection, let $Z_A$ have vertex sets $V_{0,A} = G \times [a_0]$, $V_{1,A} = G \times [a_1]$, biregularity $(w_{\downarrow}, w_{\uparrow})$, and $(c_A, \varepsilon_{\downarrow})$-losslessness (so $M_A := M_A(Z_A) \in \calR^{a_1 \times a_0}$ has column weight $w_{\downarrow}$ and row weight $w_{\uparrow}$); let $Z_B$ have vertex sets $V_{0,B} = G \times [b_0]$, $V_{1,B} = G \times [b_1]$, biregularity $(w_{\rightarrow}, w_{\leftarrow})$, and $(c_B, \varepsilon_{\rightarrow})$-losslessness (so $M_B := M_B(Z_B) \in \calR^{b_0 \times b_1}$ has row weight $w_{\rightarrow}$ and column weight $w_{\leftarrow}$). Set $c_{\min} := \min(c_A, c_B)$, $u_{\min} := \min(a_0, a_1, b_0, b_1)$, $w_{\min} := \min(w_{\downarrow}, w_{\uparrow}, w_{\rightarrow}, w_{\leftarrow})$, and $w_{\max} := \max(w_{\downarrow}, w_{\uparrow}, w_{\rightarrow}, w_{\leftarrow})$ (which agree with Proposition~\ref{prop:lean-P1} across all four cell shapes, since $d_{A1}, d_{A2} \le d_{B1}, d_{B2}$ and $w_{\max} \le r_0$).
+
+\begin{lemma}[Unique-Neighbor Expansion and Hall Ownership]
+\label{lem:lean-F12}
+Let $(Z_A, Z_B)$ be any asymmetric two-sided lossless free-$G$ pair as above satisfying $w_{\downarrow} \ge 96$, $w_{\rightarrow} \ge 48 w_{\uparrow}$, $\varepsilon_{\downarrow} = 1/96$, and $\varepsilon_{\rightarrow} \le (48 w_{\uparrow})^{-1}$, and define the cell threshold $T_0 := c_{\min} u_{\min} w_{\min} |G| / (2 w_{\max}^2)$.
+\begin{enumerate}
+\item \emph{(Unique-neighbor mod-$2$ expansion~\cite{SipserSpielman1996,LinHsieh2022_lossless,HLMRZ2025}):} On any $(d_0, d_1)$-biregular $(c, \varepsilon)$-lossless graph with vertex sets $V_0 = G \times [d_L]$ and $V_1 = G \times [d_R]$, every left subset $S_0 \subseteq V_0$ of size $|S_0| < c |V_0|$ has at least $(1 - 2\varepsilon) d_0 |S_0|$ unique neighbors (vertices in $V_1$ with exactly one edge into $S_0$). In particular, if $w_{\uparrow} = 1$ then $c_A a_1 |G| \le 2$ and $T_0 < 1$ (vacuous regime); otherwise $w_{\uparrow} \ge 2$ (so $w_{\rightarrow} \ge 96$ and $\varepsilon_{\rightarrow} \le 1/96$), and every matrix $W \in \calR^{a_0 \times b_0}$ with $|W| < c_A |V_{0,A}|$ obeys $90 |W| \le |M_A W|$, while every $W$ with $|W| < c_B |V_{0,B}|$ obeys $90 |W| \le |W M_B|$. Consequently, every $W \in \calR^{a_0 \times b_0}$ with $|W| \le T_0$ satisfies
+\begin{equation}
+\label{eq:lean-1d}
+90\, |W| \;\le\; |M_A W|, \qquad 90\, |W| \;\le\; |W M_B|.
+\end{equation}
+\item \emph{(Hall ownership partition~\cite{CapalboReingoldVadhanWigderson2002,LinHsieh2022_lossless}):} For any $(d_0, d_1)$-biregular $(c, \varepsilon)$-lossless free-$G$ graph $Z$ on $(V_0, V_1) = (G \times [d_L],\, G \times [d_R])$ and any right subset $U_R \subseteq V_1$ obeying $|U_R| d_1 < c |V_0|$, there exists an ownership map $\mathrm{owner} : U_R \to V_0$ assigning each $x_1 \in U_R$ to an adjacent left vertex such that every left vertex $x_0 \in V_0$ misses at most $k_{\mathrm{miss}} := \lceil \varepsilon d_0 \rceil$ of its $U_R$-neighbors.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Let $m_1$ and $m_{\ge 2}$ count right neighbors of $S_0$ having $1$ and $\ge 2$ edges into $S_0$, respectively. Counting edges gives $m_1 + 2 m_{\ge 2} \le d_0 |S_0|$, while losslessness gives $m_1 + m_{\ge 2} \ge (1 - \varepsilon) d_0 |S_0|$. Subtracting yields $m_1 \ge (1 - 2\varepsilon) d_0 |S_0|$. Because unique neighbors have degree~$1$ into $S_0$, they survive addition over $\Ftwo$ without cancellation.
+
+If $w_{\uparrow} = 1$, pick any left vertex $u_0 \in V_{0,A}$. Because $w_{\downarrow} \ge 96 \ge 2$, $u_0$ has two distinct right neighbors $v_1, v_2 \in V_{1,A}$, each of degree~$1$, so $N(\{v_1, v_2\}) = \{u_0\}$. If $c_A a_1 |G| > 2$, right-side $(c_A, 1/96)$-losslessness on $\{v_1, v_2\}$ would force $1 \ge (1 - 1/96) \cdot 2$, impossible; hence $c_A a_1 |G| \le 2$. Since $c_{\min} u_{\min} \le c_A a_1$, $w_{\min} \le w_{\uparrow} = 1$, and $w_{\max} \ge w_{\downarrow} \ge 96$, we obtain $T_0 \le c_A a_1 |G| / (2 w_{\max}^2) \le 1/96^2 < 1$, so $|W| \le T_0$ forces $W = 0$ and~\eqref{eq:lean-1d} holds trivially.
+
+Assume now $w_{\uparrow} \ge 2$. Then $w_{\rightarrow} \ge 48 w_{\uparrow} \ge 96$ and $\varepsilon_{\rightarrow} \le (48 w_{\uparrow})^{-1} \le 1/96$. For any $W$ with $|W| < c_A |V_{0,A}|$, each column support satisfies $|S_{0, j}| \le |W| < c_A |V_{0,A}|$ and $(1 - 2\varepsilon_{\downarrow}) w_{\downarrow} = \frac{47}{48} w_{\downarrow} \ge 90$ (since $47 w_{\downarrow} \ge 47 \cdot 96 = 4512 \ge 48 \cdot 90 = 4320$), so summing column-by-column yields $|M_A W| \ge 90 |W|$. Analogously, for $|W| < c_B |V_{0,B}|$, each row support satisfies $|T_{0, i}| \le |W| < c_B |V_{0,B}|$ and $(1 - 2\varepsilon_{\rightarrow}) w_{\rightarrow} \ge \frac{47}{48} w_{\rightarrow} \ge 90$ (since $w_{\rightarrow} \ge 96$), giving $|W M_B| \ge 90 |W|$. Finally, if $|W| \le T_0$, then $w_{\max} |W| \le w_{\max} T_0 = c_{\min} u_{\min} w_{\min} |G| / (2 w_{\max}) \le \frac{1}{2} w_{\max} c_A a_0 |G|$ (using $w_{\min} \le w_{\downarrow} \le w_{\max}$), so $|W| < c_A |V_{0,A}|$, and identically $|W| < c_B |V_{0,B}|$, proving~\eqref{eq:lean-1d}.
+
+(2)~Duplicate each left vertex $x_0 \in V_0$ into $\max(0, \deg_{U_R}(x_0) - k_{\mathrm{miss}})$ copies to form a left clone set $C$, and join each clone of $x_0$ to all neighbors of $x_0$ in $U_R$. We seek a matching \emph{covering all left clones $C$} (injecting $C$ into $U_R$). Let $U \subseteq C$ be any subset of left clones, and let $A' := \{x_0 \in V_0 : U \text{ contains a clone of } x_0\}$. Every $x_0 \in A'$ obeys $\deg_{U_R}(x_0) > k_{\mathrm{miss}} \ge 0$, so $|A'| \le e(A', U_R) \le |U_R| d_1 < c |V_0|$. Applying $(c, \varepsilon)$-losslessness to $A'$ and using $e(A', V_1 \setminus U_R) = d_0 |A'| - e(A', U_R)$ gives
+\begin{align*}
+|N(A') \cap U_R|
+&\ge |N(A')| - e(A', V_1 \setminus U_R) \\
+&\ge (1 - \varepsilon) d_0 |A'| - \bigl(d_0 |A'| - e(A', U_R)\bigr) \\
+&= e(A', U_R) - \varepsilon d_0 |A'| \\
+&\ge \sum_{x_0 \in A'} \bigl(\deg_{U_R}(x_0) - k_{\mathrm{miss}}\bigr) \;\ge\; |U|.
+\end{align*}
+By Hall's marriage theorem, there exists a matching covering all of $C$ and injecting into $U_R$. Assigning each matched $x_1 \in U_R$ to the left vertex owning its matched clone, and assigning each unmatched $x_1 \in U_R$ to an arbitrary adjacent vertex in $V_0$, ensures that every $x_0 \in V_0$ owns at least $\max(0, \deg_{U_R}(x_0) - k_{\mathrm{miss}})$ of its $U_R$-neighbors, i.e., misses at most $k_{\mathrm{miss}}$ of them.
+\end{proof}
+
+Now consider a single local cell carrying a $1$-chain $(X, Y)$ with syndrome $S = M_A X + Y M_B$. Adapting the asymmetric-degree lossless local-cleaning framework of Lin and Hsieh~\cite{LinHsieh2022_lossless} (building on quantum expander codes~\cite{LeverrierTillichZemor2015}), making $Z_B$ much denser than $Z_A$ ($w_{\rightarrow} \ge 48 w_{\uparrow}$) and weighting $X$ by $w_{\downarrow}$ and $Y$ by $w_{\rightarrow}$ puts horizontal and vertical edge flips on equal footing. Greedily adding local $2$-boundaries $\partial_2(e_{i, j, g}) = (e_{i, j, g} M_B, M_A e_{i, j, g})$ whenever doing so lowers this integer potential forces $(X', Y')$ into a local minimum where almost every active commuting square hits the syndrome $S$ without cancellation. Our quantitative refinement sharpens this into the explicit non-zero-syndrome contraction $24(|X'| + |Y'|) \le |S|$ paired with the symmetric spillover bound $90|Z| \le |Y| + |Y'|$.
+
+\begin{theorem}[Exact-Hamming Local Quantitative Cleaning]
+\label{thm:lean-T3}
+Under the asymmetric lossless hypotheses of Lemma~\ref{lem:lean-F12}, for every $(X, Y) \in \calR^{a_0 \times b_1} \times \calR^{a_1 \times b_0}$ with $|X| + |Y| \le T_0$, there exists a local cleaning shift $Z \in \calR^{a_0 \times b_0}$ such that $X' := X + Z M_B$, $Y' := Y + M_A Z$, and $S := M_A X + Y M_B$ satisfy
+\begin{equation}
+\label{eq:lean-clean}
+24\bigl(|X'| + |Y'|\bigr) \;\le\; |S|, \qquad 90\, |Z| \;\le\; |Y| + |Y'|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $w_{\uparrow} = 1$, Lemma~\ref{lem:lean-F12}(1) yields $T_0 < 1$, forcing $|X| + |Y| = 0$ and making $Z = 0$ trivial; likewise if $|X| + |Y| = 0$, take $Z = 0$. Assume therefore $w_{\uparrow} \ge 2$ (hence $w_{\rightarrow} \ge 48 w_{\uparrow} \ge 96$ and $\varepsilon_{\rightarrow} \le (48 w_{\uparrow})^{-1} \le 1/96$) and $1 \le |X| + |Y| \le T_0$. We organize the argument into three short steps.
+
+\emph{Step 1 (Greedy integer-potential descent):} Define the non-negative integer potential
+\[
+\Phi(Z) := w_{\downarrow}\, |X + Z M_B| + w_{\rightarrow}\, |Y + M_A Z| \;\in\; \mathbb{N}.
+\]
+Starting at $Z_0 = 0$, repeatedly flip a single entry $Z_{t+1} = Z_t + e_{i, j, g}$ whenever $\Phi(Z_{t+1}) < \Phi(Z_t)$, writing $(X_t, Y_t) := (X + Z_t M_B,\, Y + M_A Z_t)$. By well-foundedness of $\mathbb{N}$, this terminates at a local minimum $(X', Y', Z)$ obeying $\Phi(Z_t) \le \Phi(0) \le w_{\max}(|X| + |Y|) \le w_{\max} T_0$ at every step.
+
+We maintain $90 |Z_t| \le |Y| + |Y_t|$ inductively (trivial at $t = 0$). Set $S_A := c_A a_0 |G|$. Since $c_{\min} u_{\min} \le c_A a_0$ and $w_{\min} \le w_{\max}$ with $w_{\max} \ge w_{\downarrow} \ge 96$, we have
+\[
+1 \;\le\; T_0 \;=\; \frac{c_{\min} u_{\min} w_{\min} |G|}{2 w_{\max}^2} \;\le\; \frac{S_A}{2 w_{\max}} \;\le\; \frac{S_A}{192},
+\]
+so $|Y| \le T_0 \le S_A / 192$. Using $w_{\min} \le w_{\uparrow} \le w_{\rightarrow}/48$ and $w_{\max} \ge 96 \ge 2$ also gives $w_{\max} T_0 \le \frac{S_A (w_{\rightarrow}/48)}{2 w_{\max}} \le w_{\rightarrow} \frac{S_A}{192}$, so $w_{\rightarrow} |Y_t| \le \Phi(Z_t) \le w_{\max} T_0$ forces $|Y_t| \le S_A / 192$. By the inductive hypothesis, $90 |Z_t| \le |Y| + |Y_t| \le S_A / 96$, whence
+\[
+|Z_{t+1}| \;\le\; |Z_t| + 1 \;\le\; \frac{S_A}{90 \cdot 96} + \frac{S_A}{192} \;<\; S_A \;=\; c_A |V_{0,A}|.
+\]
+Lemma~\ref{lem:lean-F12}(1) therefore applies to $Z_{t+1}$ and yields $90 |Z_{t+1}| \le |M_A Z_{t+1}| = |Y + Y_{t+1}| \le |Y| + |Y_{t+1}|$, closing the induction and establishing $90 |Z| \le |Y| + |Y'|$ at termination.
+
+\emph{Step 2 (Slice smallness and Hall ownership):} At the local minimum $(X', Y')$, we have $w_{\downarrow} |X'| \le \Phi(Z) \le w_{\max} T_0$ and $w_{\rightarrow} |Y'| \le \Phi(Z) \le w_{\max} T_0$, where $w_{\max} T_0 = c_{\min} u_{\min} w_{\min} |G| / (2 w_{\max})$. For any side dimension $d_{\mathrm{tgt}} \in \{a_0, b_0\}$ with expansion constant $c_{\mathrm{tgt}}$ and multiplier $m \le w_{\max}$, whenever $w_{\min} \le w_{\mathrm{side}}$,
+\[
+w_{\mathrm{side}}\, (n m) \;\le\; \frac{c_{\min} u_{\min} w_{\min} |G|\, m}{2 w_{\max}} \;\le\; w_{\mathrm{side}}\, \frac{c_{\mathrm{tgt}} d_{\mathrm{tgt}} |G|}{2},
+\]
+so $n m < c_{\mathrm{tgt}} d_{\mathrm{tgt}} |G|$ without assuming any comparison between $w_{\downarrow}$ and $w_{\rightarrow}$. Instantiating this bound yields four strict inequalities:
+\begin{align*}
+|X'| w_{\leftarrow} &< c_B |V_{0,B}|, & |Y'| w_{\uparrow} &< c_A |V_{0,A}|, \\
+|X'| &< c_A |V_{0,A}|, & |Y'| &< c_B |V_{0,B}|.
+\end{align*}
+Let $\mathcal{Z} := G \times [a_0] \times [b_0]$ be the grid of flip vertices. For each $z \in \mathcal{Z}$, let $a_z \le w_{\rightarrow}$ count its active $X'$-neighbors (along $Z_B$) and $b_z \le w_{\downarrow}$ its active $Y'$-neighbors (along $Z_A$). Flipping $z$ changes $|X'|$ by $w_{\rightarrow} - 2 a_z$ and $|Y'|$ by $w_{\downarrow} - 2 b_z$, so local minimality of $\Phi$ gives
+\[
+w_{\downarrow} a_z + w_{\rightarrow} b_z \;\le\; w_{\downarrow} w_{\rightarrow} \qquad (\forall\, z \in \mathcal{Z}).
+\]
+The first two strict bounds above verify Lemma~\ref{lem:lean-F12}(2) on every slice of $X'$ (along $Z_B$, miss bound $k_B := \lceil \varepsilon_{\rightarrow} w_{\rightarrow} \rceil$) and every slice of $Y'$ (along $Z_A$, miss bound $k_A := \lceil w_{\downarrow}/96 \rceil$), producing ownership counts $a_z^{\mathrm{own}} \le a_z$ and $b_z^{\mathrm{own}} \le b_z$ with $\sum_z a_z^{\mathrm{own}} = |X'|$ and $\sum_z b_z^{\mathrm{own}} = |Y'|$.
+
+\emph{Step 3 (Commuting square count):} Using $|X'| < c_A |V_{0,A}|$ and $|Y'| < c_B |V_{0,B}|$, unique-neighbor expansion (Lemma~\ref{lem:lean-F12}(1)) applied column-by-column to $M_A X'$ and row-by-row to $Y' M_B$ produces unique-neighbor sets $U_X \subseteq N_A$ and $U_Y \subseteq N_B$ (where $N_A, N_B$ are the supports of individual $X'$- and $Y'$-contributions in $S = M_A X' + Y' M_B$) obeying $|U_X| \ge \frac{47}{48} w_{\downarrow} |X'|$ and $|U_Y| \ge \frac{47}{48} w_{\rightarrow} |Y'|$. Because $U_X \setminus N_B$ and $U_Y \setminus N_A$ are disjoint subsets of $\supp(S)$,
+\[
+47 w_{\downarrow} |X'| + 47 w_{\rightarrow} |Y'| \;\le\; 48 |S| + 96 |N_A \cap N_B|.
+\]
+Each colliding syndrome vertex $s \in N_A \cap N_B$ determines a commuting square $(z, x, y, s)$ with $x \in \supp(X')$ and $y \in \supp(Y')$, partitioned into three covering sets:
+\begin{enumerate}
+\item[(i)] $\mathrm{Img}_A$ (both $x$ and $y$ owned by $z$): $|\mathrm{Img}_A| \le \sum_z a_z^{\mathrm{own}} b_z^{\mathrm{own}}$. From $w_{\downarrow} a_z^{\mathrm{own}} + w_{\rightarrow} b_z^{\mathrm{own}} \le w_{\downarrow} w_{\rightarrow}$ and AM--GM, $4 w_{\downarrow} w_{\rightarrow} a_z^{\mathrm{own}} b_z^{\mathrm{own}} \le (w_{\downarrow} a_z^{\mathrm{own}} + w_{\rightarrow} b_z^{\mathrm{own}})^2 \le w_{\downarrow} w_{\rightarrow}(w_{\downarrow} a_z^{\mathrm{own}} + w_{\rightarrow} b_z^{\mathrm{own}})$, giving $48 |\mathrm{Img}_A| \le 12 w_{\downarrow} |X'| + 12 w_{\rightarrow} |Y'|$.
+\item[(ii)] $\mathrm{Img}_B$ ($x$ owned by $z$, $y$ spilled): $|\mathrm{Img}_B| \le k_A |X'|$. Since $w_{\downarrow} \ge 96$, $48 k_A = 48 \lceil w_{\downarrow}/96 \rceil < \frac{1}{2} w_{\downarrow} + 48 \le w_{\downarrow}$, so $48 |\mathrm{Img}_B| \le w_{\downarrow} |X'|$.
+\item[(iii)] $\mathrm{Img}_{CD}$ ($x$ spilled): each $y \in \supp(Y')$ has $w_{\uparrow}$ left neighbors in $Z_A$, each spilling at most $k_B$ active $X'$-neighbors, so $|\mathrm{Img}_{CD}| \le w_{\uparrow} k_B |Y'|$. Since $\varepsilon_{\rightarrow} \le (48 w_{\uparrow})^{-1}$ and $w_{\rightarrow} \ge 48 w_{\uparrow}$, we have $24 w_{\uparrow} k_B < \frac{1}{2} w_{\rightarrow} + 24 w_{\uparrow} \le w_{\rightarrow}$, so $48 |\mathrm{Img}_{CD}| \le 2 w_{\rightarrow} |Y'|$.
+\end{enumerate}
+Summing yields $48 |N_A \cap N_B| \le 13 w_{\downarrow} |X'| + 14 w_{\rightarrow} |Y'|$. Doubling and substituting into the unique-neighbor inequality gives
+\[
+21 w_{\downarrow} |X'| + 19 w_{\rightarrow} |Y'| \;\le\; 48 |S|.
+\]
+Since $w_{\downarrow} \ge 96$ and $w_{\rightarrow} \ge 96$, both coefficients satisfy $48 \cdot 24 = 1152 \le 19 \cdot 96 = 1824 \le 21 \cdot 96$, proving $24(|X'| + |Y'|) \le |S|$.
+\end{proof}
+
+\subsection{Global Minimal-Cycle Contraction and Matching Upper Bound}
+\label{sec:lossless-global}
+
+Lifting Theorem~\ref{thm:lean-T3} across all $D = L + \Rpyr$ levels of the chimney--pyramid grid yields a sharp two-sided distance sandwich without any sequential sweep: evaluating local cleaning directly at every cell of a \emph{globally minimum-weight} nontrivial $1$-cycle forces every row weight to halve, while a single leaf at the top of the doubling pyramid always supports a nontrivial $1$-cycle of weight at most $u |G| + 1$.
+
+\begin{theorem}[Sharp Two-Sided Distance Sandwich]
+\label{thm:lean-T4}
+Let $(H_1, H_2)$ be any chimney--pyramid pair from Proposition~\ref{prop:lean-P1} with parameters $(u, L, \Rpyr, r_0, c_0, \alpha_0)$ obeying $L \le 2^{\Rpyr}$ and $1 \le T_0 := \alpha_0 |G| \le 2^L$. Then both exact distances $d_X, d_Z$ exist and satisfy
+\begin{equation}
+\label{eq:lean-sandwich}
+T_0 \;\le\; d_X(\mathcal{Q}),\, d_Z(\mathcal{Q}) \;\le\; u |G| + 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We establish the lower bound in three short steps (matching \texttt{Distance/GlobalLowerBound.lean} and \texttt{Distance/\allowbreak\{LosslessCells,\allowbreak BlockCell,\allowbreak CycleMinimality\}.lean}) and the matching upper bound in Step~4 (\texttt{Distance/UpperBound.lean}).
+
+\emph{Step 1 (Global minimal cycle and single-cell minimality):} Suppose for contradiction that a nontrivial $1$-cycle in $\ker\partial_1 \setminus \im\partial_2$ has weight strictly below $T_0$. By well-ordering of $\mathbb{N}$, pick a nontrivial $1$-cycle $q = (X, Y) \in \ker\partial_1 \setminus \im\partial_2$ of \emph{globally minimum} weight $|X| + |Y| < T_0$. Partition $q$ across the $(D + 1) \times (D + 1)$ cell grid of Fig.~\ref{fig:staircase}(c) using the $1$-based level indexing of Section~\ref{sec:staircase-elim}, writing $X_{p, r}$ for $0 \le p, r \le D$ and $Y_{p, r}$ for $1 \le p, r \le D$ (with boundary convention $Y_{p, 0} = Y_{p, D+1} = 0$). Because $H_1 X + Y H_2 = 0$, the local syndrome equations read
+\begin{align*}
+M_p^{(1)} X_{p, r} + Y_{p, r} M_r^{(2)} &= X_{p-1, r} + Y_{p, r+1} \; (1 {\le} p, r {\le} D), \\
+M_p^{(1)} X_{p, 0} &= X_{p-1, 0} + Y_{p, 1} \qquad (1 {\le} p {\le} D).
+\end{align*}
+For any interior cell $(p, r) \in \{1, \dots, D\}^2$ and any local shift $Z \in \calR^{n_p \times n_{r-1}}$, let $W$ be the $2$-chain equal to $Z$ on block $(p, r - 1)$ and $0$ elsewhere. Adding the global boundary $\partial_2(W) = (W H_2, H_1 W)$ preserves nontriviality in homology, replaces $(X_{p, r}, Y_{p, r})$ by $(X_{p, r} + Z M_r^{(2)},\, Y_{p, r} + M_p^{(1)} Z)$, and adds $+Z$ to at most two other blocks: $X_{p, r-1}$ and (when $p < D$) $Y_{p+1, r}$. By triangle inequality and global minimality $|X| + |Y| \le |X + W H_2| + |Y + H_1 W|$, every local shift $Z$ obeys
+\begin{equation*}
+|X_{p, r}| + |Y_{p, r}|
+\;\le\; |X_{p, r} + Z M_r^{(2)}| + |Y_{p, r} + M_p^{(1)} Z| + 2 |Z|.
+\end{equation*}
+
+\emph{Step 2 (Cellwise contraction via symmetric spillover):} Since $|X_{p, r}| + |Y_{p, r}| \le |X| + |Y| < T_0$, applying Theorem~\ref{thm:lean-T3} independently on each elementary block-diagonal copy inside cell $(p, r)$ produces a shift $Z$ and cleaned pair $(X'_{p, r}, Y'_{p, r}) = (X_{p, r} + Z M_r^{(2)},\, Y_{p, r} + M_p^{(1)} Z)$ obeying $24(|X'_{p, r}| + |Y'_{p, r}|) \le |S_{p, r}| \le |X_{p-1, r}| + |Y_{p, r+1}|$ and the symmetric spillover bound
+\[
+90 |Z| \;\le\; |Y_{p, r}| + |Y'_{p, r}| \;\le\; |X_{p, r}| + |Y_{p, r}| + |X'_{p, r}| + |Y'_{p, r}|.
+\]
+Multiplying Step~1's minimality inequality by $45$ and substituting $90 |Z|$ gives $44(|X_{p, r}| + |Y_{p, r}|) \le 46(|X'_{p, r}| + |Y'_{p, r}|)$, so
+\begin{align*}
+22\bigl(|X_{p, r}| + |Y_{p, r}|\bigr)
+&\le 23\bigl(|X'_{p, r}| + |Y'_{p, r}|\bigr) \\
+&\le |X_{p-1, r}| + |Y_{p, r+1}|.
+\end{align*}
+On boundary column $r = 0$, $|X_{p, 0}| < T_0$ lets Lemma~\ref{lem:lean-F12}(1) apply directly to $M_p^{(1)} X_{p, 0} = X_{p-1, 0} + Y_{p, 1}$, yielding
+\[
+22 |X_{p, 0}| \;\le\; 90 |X_{p, 0}| \;\le\; |X_{p-1, 0}| + |Y_{p, 1}|.
+\]
+
+\emph{Step 3 (Row-sum halving, terminal solve, and adjoint-symmetric dual):} Let $R_p := \sum_{r=0}^D |X_{p, r}|$ ($0 \le p \le D$). At each level $p \in \{1, \dots, D\}$, summing the interior inequality over $r = 1, \dots, D$ and adding the $r = 0$ boundary bound yields
+\[
+22 R_p + 22 \sum_{r=1}^D |Y_{p, r}|
+\;\le\; R_{p-1} + \sum_{r=1}^D |Y_{p, r}|,
+\]
+since $\sum_{r=1}^D |Y_{p, r+1}| = \sum_{r=2}^D |Y_{p, r}|$ (as $Y_{p, D+1} = 0$) combines with $|Y_{p, 1}|$ from column $r = 0$ to match $\sum_{r=1}^D |Y_{p, r}|$. Canceling the $Y$-sum gives $2 R_p \le 22 R_p \le R_{p-1}$. Iterating $D = L + \Rpyr$ times yields
+\[
+2^D R_D \;\le\; R_0 \;\le\; |X| + |Y| \;<\; T_0 \;\le\; 2^L \;\le\; 2^D,
+\]
+forcing the non-negative integer $R_D = 0$, so the entire top slice vanishes: $X_{D, \cdot} = 0$. By Lemma~\ref{lem:lean-L1}(2), solving $H_1 W = Y$ column-by-column produces a unique matrix $W$ with top slice $W_{D, \cdot} = 0$. Then $H_1(X + W H_2) = H_1 X + Y H_2 = 0$ and $(X + W H_2)_{D, \cdot} = X_{D, \cdot} + W_{D, \cdot} H_2 = 0$, so Lemma~\ref{lem:lean-L1}(2) forces $X + W H_2 = 0$, i.e., $q = \partial_2(W) \in \im\partial_2$, contradicting nontriviality. Hence every nontrivial $1$-cycle of $(H_1, H_2)$ has weight $\ge T_0$.
+
+For $Z$-distance, Proposition~\ref{prop:lean-R1}(3) reduces $d_Z(\LP_G(H_1, H_2)) \ge T_0$ to bounding nontrivial $1$-cycles of the swapped complex $(H_2, H_1)$. Note that swapping $H_1 \leftrightarrow H_2$ places the $48\times$ denser $B$-graphs on the \emph{left}, so Theorem~\ref{thm:lean-T3} cannot be applied directly to $(Z_B, Z_A)$. Instead, exploiting two-sided losslessness, apply Theorem~\ref{thm:lean-T3} to the bipartition-swapped pair $(Z_A^{\mathrm{swap}}, Z_B^{\mathrm{swap}})$ (which swaps left and right vertices within each factor, keeping the denser $B$-graph on the right) and conjugate-transpose the resulting cell $(U, V) \mapsto (V^*, U^*)$. Because $(M_B(Z_B^{\mathrm{swap}}))^* = M_B(Z_B)$, $(M_A(Z_A^{\mathrm{swap}}))^* = M_A(Z_A)$, and the symmetric spillover bound $90 |Z^*| \le |U| + |V| + |U'| + |V'|$ is invariant under swapping $U \leftrightarrow V$, every cell of $(H_2, H_1)$ satisfies the exact same expansion ($90$) and cleaning ($24$, symmetric $90$) bounds as $(H_1, H_2)$. Repeating Steps~1--3 therefore proves every nontrivial $1$-cocycle of $(H_1, H_2)$ has weight $\ge T_0$.
+
+\emph{Step 4 (Matching upper bound on a pyramid leaf):} At the top level $D = L + \Rpyr$ ($\Rpyr \ge 1$), the pyramid block $M_D^{(1)} \in \calR^{n_{D-1} \times n_D}$ contains an isolated $u_2 \times 2 u_2$ leaf block ($u_2 \mid u$) of $M_A(Z_{A2})$, defining an $\Ftwo$-linear map $\Ftwo^{2 u_2 |G|} \to \Ftwo^{u_2 |G|}$. Restricting to any $u_2 |G| + 1 \le 2 u_2 |G|$ coordinates produces by pigeonhole a nonzero vector $c \in \ker(M_D^{(1)})$ supported solely on slice $D$ with weight $1 \le |c| \le u_2 |G| + 1 \le u |G| + 1$. Extending $c$ by zeros on slices $0, \dots, D - 1$ gives $\tilde{c} \in \ker(H_1)$. Pairing $\tilde{c}$ with column $j_0$ (index~$0$ of slice $D$ of $H_2$) defines $L_X := (\tilde{c} e_{j_0}^T, 0) \in \ker\partial_1$ of weight $|\tilde{c}| \le u |G| + 1$. Define $t \in \ker(H_2)$ directly by backward recurrence: $t_D := e_0$ and $t_{p-1} := M_p^{(2)} t_p$ for $p = D, \dots, 1$, so $(H_2 t)_p = M_p^{(2)} t_p + t_{p-1} = 0$ and $e_{j_0}^T t = 1$. For every boundary $(W H_2, H_1 W) \in \im\partial_2$ we have $(W H_2) t = W (H_2 t) = 0$, whereas $(\tilde{c} e_{j_0}^T) t = \tilde{c} \neq 0$, so $L_X \notin \im\partial_2$. The identical construction on $(H_2, H_1)$ yields a nontrivial $1$-cycle of weight $\le u |G| + 1$. By well-ordering of $\mathbb{N}$ and Proposition~\ref{prop:lean-R1}(3), both exact minimum distances $d_X, d_Z$ exist and satisfy~\eqref{eq:lean-sandwich}.
+\end{proof}
+
+\subsection{Assembly of Theorem~\ref{thm:main-lean}}
+\label{sec:lossless-assembly}
+
+Given any target blocklength $N_0 \in \mathbb{N}$, Proposition~\ref{prop:lean-P1} supplies universal constants $(u, r_0, c_0, \alpha_0)$ and a finite group $G = \PSL_2(\Fq)$ of order clearing $\max(N_0, 4, \lceil 4/\alpha_0 \rceil + 1, \dots)$ (ensuring $\alpha_0 |G| \ge 4 \ge 1$; \texttt{Main.lean}). Choose $L := \lfloor \log_2 \lceil T_0 \rceil \rfloor + 1$ and $\Rpyr := \lfloor \log_2 L \rfloor + 1$, so that $T_0 \le 2^L$ and $L \le 2^{\Rpyr} \le 2 L$. Then $D = L + \Rpyr = \Theta(\log_2 |G|)$, $n_D = 2^{\Rpyr} u = \Theta(u \log_2 |G|)$, and $N = (n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2)|G| = \Theta(u^2 |G| \log_2^2 |G|)$, inverting to $|G| = \Theta(N / \log_2^2 N)$. Combining Lemma~\ref{lem:lean-L1} ($N < 13 K$), Theorem~\ref{thm:lean-T2} (locality $(r_0 + c_0 + 2, 2 r_0 + 2)$, depth $\le 2 r_0 D + 2 = O(\log_2 N)$, gates $\le (2 c_0 + 1) N$), Theorem~\ref{thm:lean-T4} ($T_0 \le d_X, d_Z \le u |G| + 1$), and Proposition~\ref{prop:lean-R2} ($2^t \ge \min(d_X, d_Z)$) establishes Theorem~\ref{thm:main-lean}.

@@ -1,0 +1,171 @@
+% =============================================================================
+% appendices/appC_benchmarks_repro.tex — Appendix C: Finite Benchmarks,
+% Cone_5^simp Savings Table, and Lean 4 / Python Reproduction Commands
+% =============================================================================
+\section{Certified Finite Benchmarks and Reproduction Commands}
+\label{app:benchmarks}
+
+This appendix records complete hand-reconstructible data for our three illustrative finite staircase codes---$[[20, 4, 3; 5]]$ over $C_4$, $[[104, 8, 6; 6]]$ over non-Abelian $Q_8$, and multilevel $[[234, 18, 6; 6]]$ over $C_2$ (here the semicolon denotes maximum check weight $\max(w_X, w_Z)$, not entanglement-assisted ebits)---together with the head-to-head $\ConeFiveSimp$ benchmark savings table and exact reproduction commands for both the Lean~4 formalization and the Python verification scripts. (\emph{Scope note:} these small codes illustrate the staircase algebra and exact $+1$-sign encoder mechanics of Section~\ref{sec:staircase}; they are not instances of the large-degree asymptotic expander families.)
+
+\subsection{Complete Tables for \texorpdfstring{$[[20, 4, 3; 5]]$ over $C_4$}{[[20, 4, 3; 5]] over C\_4} and Companion Benchmarks}
+\label{app:bench-finite}
+
+Tables~\ref{tab:c4-checks}--\ref{tab:c4-circuit} list every check, canonical logical pair, and parallel gate layer of Example~\ref{ex:c4-20q} (matching Fig.~\ref{fig:c4-encoder}).
+
+\begin{table*}[t]
+\centering
+\caption{All $16$ linearly independent $+1$-sign CSS checks of the $[[20, 4, 3; 5]]$ $C_4$ staircase code (Example~\ref{ex:c4-20q}).}
+\label{tab:c4-checks}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{$X$-Check} & \textbf{Support} & \textbf{Wt} & \textbf{$Z$-Check} & \textbf{Support} & \textbf{Wt} \\
+\midrule
+$X_0$ & $\{0, 3, 4, 16, 17\}$ & $5$ & $Z_0$ & $\{0, 3, 8, 16, 17\}$ & $5$ \\
+$X_1$ & $\{0, 1, 5, 17, 18\}$ & $5$ & $Z_1$ & $\{0, 1, 9, 17, 18\}$ & $5$ \\
+$X_2$ & $\{1, 2, 6, 18, 19\}$ & $5$ & $Z_2$ & $\{1, 2, 10, 18, 19\}$ & $5$ \\
+$X_3$ & $\{2, 3, 7, 16, 19\}$ & $5$ & $Z_3$ & $\{2, 3, 11, 16, 19\}$ & $5$ \\
+$X_4$ & $\{8, 11, 12, 16\}$ & $4$ & $Z_4$ & $\{4, 7, 12, 16\}$ & $4$ \\
+$X_5$ & $\{8, 9, 13, 17\}$ & $4$ & $Z_5$ & $\{4, 5, 13, 17\}$ & $4$ \\
+$X_6$ & $\{9, 10, 14, 18\}$ & $4$ & $Z_6$ & $\{5, 6, 14, 18\}$ & $4$ \\
+$X_7$ & $\{10, 11, 15, 19\}$ & $4$ & $Z_7$ & $\{6, 7, 15, 19\}$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[tbp]
+\centering
+\caption{Canonical logical pairs $(\overline{X}_g, \overline{Z}_g)$ of $[[20, 4, 3; 5]]$ produced by Theorem~\ref{thm:lean-T2} ($L_X L_Z^T = I_4 \pmod 2$).}
+\label{tab:c4-logicals}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cllll@{}}
+\toprule
+\textbf{Wire $g$} & $\overline{X}_g$ & \textbf{Wt} & $\overline{Z}_g$ & \textbf{Wt} \\
+\midrule
+$0$ & $X_{\{0, 8, 9\}}$ & $3$ & $Z_{\{0, 4, 5\}}$ & $3$ \\
+$1$ & $X_{\{1, 9, 10\}}$ & $3$ & $Z_{\{1, 5, 6\}}$ & $3$ \\
+$2$ & $X_{\{2, 10, 11\}}$ & $3$ & $Z_{\{2, 6, 7\}}$ & $3$ \\
+$3$ & $X_{\{3, 8, 11\}}$ & $3$ & $Z_{\{3, 4, 7\}}$ & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Complete layer-by-layer zero-workspace ($n_{\mathrm{anc}} = 0$) Clifford encoder for $[[20, 4, 3; 5]]$ ($8\,\mathrm{H} + 36\,\CX$, $\Ttwo = 5$, $\TCl = 6$, exact $+1$ signs; Fig.~\ref{fig:c4-encoder}).}
+\label{tab:c4-circuit}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}llp{0.62\textwidth}@{}}
+\toprule
+\textbf{Layer} & \textbf{Role} & \raggedright\textbf{Parallel Disjoint Gates (Control $\to$ Target)} \tabularnewline
+\midrule
+Stage~0 & $H^{\otimes |A_X|}$ ($8$ H) & \raggedright $H$ on $\{4, 5, 6, 7, 12, 13, 14, 15\}$ \tabularnewline
+Layer~1 & $U_{\mathrm{Bell}}$ ($4$ CX) & \raggedright $12\!\to\!16,\; 13\!\to\!17,\; 14\!\to\!18,\; 15\!\to\!19$ \tabularnewline
+Layer~2 & $\mathcal{R}_2(I_4)$ ($8$ CX) & \raggedright $4\!\to\!0,\; 5\!\to\!1,\; 6\!\to\!2,\; 7\!\to\!3,\; 12\!\to\!8,\; 13\!\to\!9,\; 14\!\to\!10,\; 15\!\to\!11$ \tabularnewline
+Layer~3 & $\mathcal{R}_2(P_4^3)$ ($8$ CX) & \raggedright $4\!\to\!3,\; 5\!\to\!0,\; 6\!\to\!1,\; 7\!\to\!2,\; 12\!\to\!11,\; 13\!\to\!8,\; 14\!\to\!9,\; 15\!\to\!10$ \tabularnewline
+Layer~4 & $\mathcal{L}_1(I_4)$ ($8$ CX) & \raggedright $0\!\to\!8,\; 1\!\to\!9,\; 2\!\to\!10,\; 3\!\to\!11,\; 4\!\to\!12,\; 5\!\to\!13,\; 6\!\to\!14,\; 7\!\to\!15$ \tabularnewline
+Layer~5 & $\mathcal{L}_1(P_4)$ ($8$ CX) & \raggedright $0\!\to\!9,\; 1\!\to\!10,\; 2\!\to\!11,\; 3\!\to\!8,\; 4\!\to\!13,\; 5\!\to\!14,\; 6\!\to\!15,\; 7\!\to\!12$ \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph*{Non-Abelian $[[104, 8, 6; 6]]$ over $Q_8$.}
+Over the quaternion group $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$ ($\ell = 8$), the depth-$2$ skip-staircase factors (allowing upper-triangular off-diagonal blocks as in Section~\ref{sec:imp-A2}; here $-i, -1 \in Q_8$ denote group elements, not $\Ftwo$-negation)
+\begin{widetext}
+\begin{equation}
+H_1 = \begin{pmatrix} (-i) + k & 1 & 0 \\ -i & -i & 1 \end{pmatrix}, \qquad
+H_2 = \begin{pmatrix} (-1) + (-i) & 1 & 0 \\ j & k & 1 \end{pmatrix}
+\end{equation}
+\end{widetext}
+yield $N = 104$, $K = 8$, $w_X = w_Z = 6$, $q_X = q_Z = 3$, $q_{\mathrm{tot}} = 6$, an exact $n_{\mathrm{anc}} = 0$, $+1$-sign encoder of $48\,\mathrm{H} + 224\,\CX$ ($\Ttwo = 9, \TCl = 10$), and exact distances $d_X = d_Z = 6$ certified unconditionally by solver-free exhaustive meet-in-the-middle (MITM, ruling out all weight-$\le 5$ logicals in $0.03\,\mathrm{s}$) plus full $16$-coset HiGHS MILP (weight-$6$ witnesses $\{22, 41, 44, 66, 68, 71\}$ and $\{52, 61, 63, 64, 65, 66\}$, verified directly over $\Ftwo$).
+
+\paragraph*{Multilevel chimney--pyramid $[[234, 18, 6; 6]]$ over $C_2$.}
+Over $C_2 = \{1, x\}$ ($\ell = 2$), the symmetric depth-$3$ skip-staircase factor matrix with slice widths $[3, 2, 2, 2]$,
+\begin{widetext}
+\begin{equation}
+H_1 = H_2 = \begin{pmatrix}
+x & x & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+1 & 0 & x & 0 & 1 & 0 & 0 & 0 & 0 \\
+x & 0 & x & 0 & 0 & 1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 & x & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & x & 0 & 1 & 0 & 1 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 1 + x & 0 & 1
+\end{pmatrix},
+\end{equation}
+\end{widetext}
+yields $N = 234$, $K = 18$, $w_X = w_Z = 6$, $q_X = q_Z = 3$, $q_{\mathrm{tot}} = 6$, an exact $n_{\mathrm{anc}} = 0$, $+1$-sign encoder of $108\,\mathrm{H} + 504\,\CX$ ($\Ttwo = 13, \TCl = 14$), and exact $d_X = d_Z = 6$ certified by solver-free MITM ($0.35\,\mathrm{s}$) plus $9$-orbit HiGHS MILP (witnesses $\{16, 53, 71, 106, 107, 143\}$ and $\{144, 149, 151, 154, 155, 159\}$, verified directly over $\Ftwo$).
+
+\subsection{\texorpdfstring{$\ConeFiveSimp$}{Cone\_5\^{}simp} Benchmark Savings Table}
+\label{app:bench-cone5}
+
+As an internal design ablation validating $\Xsimp(\Gamma)$'s disk-free top level and two-wide ladder $\mathcal{L}_c$, Table~\ref{tab:cone5-bench} compares $\ConeFiveSimp$ against our earlier internal five-layer planar crossing-grid baseline $\ConeFive$. That baseline embeds each check boundary graph $\Gamma$ onto an $O(|E(\Gamma)|^2)$ planar crossing grid with local crossing-resolution gadgets before extruding and capping across five layers (producing $O(\Delta_0^{10})$ overhead on $\CodeLPS$), rather than keeping a subdivided three-layer prism with dedicated-height caps ($\ConeFiveSimp$, $O(\Delta_0^8)$ overhead). (For external asymptotic comparison against Hastings~\cite{Hastings2021}, Sabo \textit{et al.}~\cite{SaboGundermanIdeVasmerDauphinais2024}, and Hsieh--Li--Lin~\cite{HsiehLiLin2026}, see Table~\ref{tab:wr-comparison} in Section~\ref{sec:cone5}.) Across all $11$ end-to-end CSS codes in \texttt{verify\_cone5.py} (Table~\ref{tab:cone5-bench} lists the $10$ primary codes; the $11$th doubly disconnected $2\times$ Steane direct-sum code reduces to $n_{\mathrm{simp}} = 1{,}046$, $k = 2$, $w = (5, 5)$, $q_{\mathrm{tot}} = 6$, $\Ttwo = 68$, $G_2 = 1{,}814$, with exact $+1$ signs and collapse to $(1, 0, 0)$) and across $35$ structured/stress-test and $312$ random/disconnected subcubic graphs ($347$ total), $\Xsimp(\Gamma)$ cuts aggregate edges by $7.58\times$ and $8.15\times$ and collapses $347/347$ to $(1, 0, 0)$.
+
+\begin{table*}[t]
+\caption{Head-to-head benchmark comparing five-layer $\ConeFive$ against three-layer $\ConeFiveSimp$ across all $10$ primary CSS codes in \texttt{verify\_cone5.py} (every reduced code satisfies $w_X, w_Z \le 5$, $q_X, q_Z \le 3$, $q_{\mathrm{tot}} \le 6$, $\min(\deg_X, \deg_Z) \ge 1$, exact $+1$ signs, and Theorem~\ref{thm:main-cone5}'s bidirectional distance bounds). Here $\Ttwo$ is two-qubit $\CX$ depth and $G_2$ is total $\CX$ gate count of the unencoder $U_{\mathrm{unenc}}^{\mathrm{simp}}$ ($\TCl$ in Table~\ref{tab:c4-circuit} includes single-qubit Hadamards).}
+\label{tab:cone5-bench}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}p{0.25\textwidth}rrrrrrp{0.29\textwidth}@{}}
+\toprule
+\raggedright\textbf{Base Code $\mathcal{D}$} & \textbf{$k$} & \textbf{$n_{\mathrm{simp}}$} & \textbf{$(w_X, w_Z)$} & \textbf{$(q_X, q_Z, q_{\mathrm{tot}})$} & \textbf{$\Ttwo$} & \textbf{$G_2$} & \raggedright\textbf{Savings vs.\ $\ConeFive$} \tabularnewline
+\midrule
+\raggedright $[[4, 2, 2]]$ Detection & $2$ & $44$ & $(5, 5)$ & $(2, 2, 4)$ & $21$ & $60$ & \raggedright $546 \to 44$ ($12.41\times$ q.) \tabularnewline
+\raggedright $[[7, 1, 3]]$ Steane & $1$ & $523$ & $(5, 5)$ & $(3, 3, 6)$ & $68$ & $907$ & \raggedright $10{,}681 \to 523$ ($20.42\times$ q.) \tabularnewline
+\raggedright $[[9, 1, 3]]$ Shor & $1$ & $207$ & $(5, 5)$ & $(2, 2, 4)$ & $33$ & $329$ & \raggedright Standard benchmark pass \tabularnewline
+\raggedright $[[18, 2, 3]]$ Toric & $2$ & $1{,}818$ & $(5, 5)$ & $(2, 2, 4)$ & $44$ & $3{,}024$ & \raggedright Standard benchmark pass \tabularnewline
+\raggedright $[[20, 4, 3]]$ $C_4$ LP & $4$ & $2{,}206$ & $(5, 5)$ & $(3, 3, 6)$ & $72$ & $3{,}760$ & \raggedright $40{,}110 \to 2{,}206$ ($18.18\times$ q.) \tabularnewline
+\raggedright $[[14, 3, 2]]$ HGP & $3$ & $657$ & $(5, 5)$ & $(2, 3, 5)$ & $53$ & $1{,}083$ & \raggedright $13{,}718 \to 657$ ($20.88\times$ q.) \tabularnewline
+\midrule
+\raggedright\texttt{Adv\_Overlap6\_DupRow} & $2$ & $1{,}658$ & $(5, 5)$ & $(3, 3, 5)$ & $92$ & $2{,}648$ & \raggedright $16{,}085{\to}1{,}658$ ($9.70{\times}$q., $2.16{\times}$d.) \tabularnewline
+\raggedright\texttt{Adv\_k0\_2q} & $0$ & $14$ & $(4, 4)$ & $(2, 2, 4)$ & $9$ & $18$ & \raggedright $\Ttwo: 43 \to 9$ ($4.78\times$ depth) \tabularnewline
+\raggedright\texttt{Adv\_Disconnected\_GammaX} & $1$ & $36$ & $(5, 4)$ & $(2, 2, 4)$ & $15$ & $48$ & \raggedright Disconnected $\Gamma_x$ ladder pass \tabularnewline
+\raggedright\texttt{Adv\_DiscCyclic\_GammaX} & $2$ & $282$ & $(5, 5)$ & $(2, 3, 5)$ & $45$ & $411$ & \raggedright $2{,}891 \to 282$ ($10.25\times$ q.) \tabularnewline
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{flushleft}
+{\footnotesize \emph{Adversarial stress-test codes:} \texttt{Adv\_Overlap6\_DupRow} has maximum $X$/$Z$ overlap $6$ and duplicate check rows; \texttt{Adv\_k0\_2q} is a $2$-qubit zero-logical ($k = 0$) degenerate test; \texttt{Adv\_Disconnected\_GammaX} has a disconnected acyclic overlap graph $\Gamma_x$; and \texttt{Adv\_DiscCyclic\_GammaX} has a disconnected overlap graph $\Gamma_x$ containing cycles.}
+\end{flushleft}
+\end{table*}
+
+\subsection{Exact Lean~4 and Python Reproduction Commands}
+\label{app:bench-repro}
+
+Both verification suites are archived in the public repository~\cite{Bevins2026_lean4}:
+
+\noindent\textbf{Lean~4 formalization (Theorem~\ref{thm:main-lean}):}
+{\footnotesize
+\begin{verbatim}
+git clone https://github.com/sjbevins/\
+  fast-qldpc-staircase-lean4.git
+cd fast-qldpc-staircase-lean4
+./scripts/verify_all.sh
+\end{verbatim}
+}
+\noindent This executes \texttt{scripts/check\_lean\_sources.py} (\texttt{module}-header, \texttt{Challenge.lean} cap, \texttt{comparator.json}, and \texttt{formalization.yaml} checks), \texttt{lake build} ($31$ modules plus \texttt{FastQLDPC.lean}, \texttt{Challenge.lean}, and \texttt{Solution.lean}; $0$~\texttt{sorry} and $0$~warnings outside the unproved statement in \texttt{Challenge.lean}), verifies the expected SHA-256 digests of \texttt{FastQLDPC/Spec.lean} and \texttt{Challenge.lean}, checks \texttt{\#print axioms FastQLDPC.main\_theorem} (strictly \texttt{[propext, Classical.choice, Quot.sound]}), scans for forbidden declarations, and runs \texttt{leanchecker} (or fallback \texttt{lean4checker}) and \texttt{nanoda\_bin} when installed on \texttt{PATH} (otherwise printing \texttt{INFO: ... skipping}). On Linux with \texttt{bwrap}, \texttt{./scripts/verify\_comparator.sh} additionally runs \texttt{lake comparator} with Lean's default kernel, \texttt{con-ron}, and \texttt{nanoda}. All checkers run automatically in GitHub Actions CI.
+
+\noindent\textbf{Python verification scripts (Example~\ref{ex:c4-20q}, Theorems~\ref{thm:main-cone5}--\ref{thm:main-lps}, Corollary~\ref{cor:zhu-cone5}, Theorem~B.1, and Appendix~\ref{app:benchmarks}):}
+{\footnotesize
+\begin{verbatim}
+cd python_verification
+for s in *.py; do python3 -B -W error "$s"; done
+\end{verbatim}
+}
+\noindent The six standalone scripts (all exiting with code~$0$, zero warnings, and zero dependence on \textsc{Stim}) are:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}\raggedright
+\item \texttt{verify\_spectral.py}
+\item \texttt{verify\_psl2\_indexing.py}
+\item \texttt{verify\_algebra\_and\_finite\_examples.py}
+\item \texttt{verify\_constituents\_puncturing.py}
+\item \texttt{verify\_cone5.py}
+\item \texttt{certify\_explicit\_primes.py}
+\end{itemize}
+\noindent To run both Lean~4 and Python verification together (requires Lean~4 / \texttt{lake} installed):
+{\footnotesize
+\begin{verbatim}
+./scripts/verify_all.sh --with-python
+\end{verbatim}
+}

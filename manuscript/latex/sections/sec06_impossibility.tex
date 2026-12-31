@@ -1,0 +1,82 @@
+% =============================================================================
+% sections/sec06_impossibility.tex — Section VI: Structural Impossibility Theorems
+% Self-Contained Analytic: Proofs of Thm. 4 (A1), Prop. VI.1, Thm. 5 (A2)
+% =============================================================================
+\section{Structural Impossibility Theorems for Staircase Lifted Products}
+\label{sec:impossibility}
+
+\paragraph*{Geometric and Homological Picture.}
+Our constructions land at sharp distance $\Theta(n/\log_2^2 n)$ over the non-Abelian group $G = \PSL_2(\Fq)$, prompting two natural questions. First, could we simplify the group algebra by using an Abelian cyclic group $G = \Z/\ell\Z$? Theorem~\ref{thm:main-A1} answers \emph{no} by applying the classic Abelian character-pigeonhole barrier of Lubotzky and Weiss~\cite{LubotzkyWeiss1993}: every irreducible representation of an Abelian group is a $1$-dimensional character (phase), so a bounded-width base graph cannot spread $\ell$ phase tuples evenly around the torus $(\R/\Z)^{v_0 \Delta_0}$. Good spectral expansion therefore forces the base width to grow as $v_0 = \Omega(\log \ell)$, adding a third logarithmic factor that caps constant-rate Abelian chimney--pyramid cascades at $O(n/\log^3 n)$. Second, could a cleverer constant-degree skip-staircase schedule---adding arbitrary upper-triangular skip edges, asymmetric depths, or stronger non-Abelian expanders---reach true linear distance $\Theta(n)$? Theorem~\ref{thm:main-A2} proves unconditionally that the answer is \emph{no}: \emph{every} constant-degree zero-fill-in skip-staircase lifted product over \emph{any} finite group is caught in a vise between a single-slice homological cycle of weight $\le N/(D_{\max} + 1)$ and the causal light-cone bound $2^{1 + 2\Delta_{\max} D_{\max}}$, whose intersection never exceeds $4\Delta_{\max} N / \log_2 N$.
+
+\subsection{Abelian-Lift Width Barrier (Theorem~\ref{thm:main-A1} / A1)}
+\label{sec:imp-A1}
+
+Intuitively, every irreducible representation of a finite Abelian group is just a $1$-dimensional complex phase (a \emph{character}). The first half of the proof below recaps the classic character-pigeonhole argument of Lubotzky and Weiss~\cite{LubotzkyWeiss1993} (Proposition~3.1 / Corollary~3.3): if $\ell$ grows too large relative to $v_0 \Delta_0$, two distinct characters assign nearly identical phases to every edge, creating a near-eigenvector that spoils spectral expansion.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-A1}]
+Let $\mathcal{G} = (U \sqcup W, E)$ be a $\Delta_0$-regular bipartite base multigraph with $|U| = |W| = v_0$ and $M := |E| = v_0 \Delta_0$ edges $E = \{e_1, \dots, e_M\}$ carrying arbitrary shifts $\sigma(e_r) \in G$ in a finite Abelian group $G$ of order $\ell$. Its character group $\widehat{G}$ has exact size $|\widehat{G}| = \ell$; write each character as $\chi(g) = e^{2\pi i \theta_\chi(g)}$ with $\theta_\chi(g) \in \R/\Z$.
+
+Following Ref.~\cite{LubotzkyWeiss1993}, divide the $M$-dimensional torus $(\R/\Z)^M$ into $m^M$ half-open cubes of side length $1/m$. Whenever $\ell > m^M = m^{v_0 \Delta_0}$, the pigeonhole principle finds two distinct characters $\chi_1 \neq \chi_2 \in \widehat{G}$ whose shift-phase vectors $(\theta_{\chi_j}(\sigma(e_r)))_{r=1}^M$ fall inside the same cube. Their ratio $\chi := \chi_1 \chi_2^{-1} \in \widehat{G} \setminus \{1\}$ is nontrivial, yet every edge obeys $\|\theta_\chi(\sigma(e_r))\|_{\R/\Z} < 1/m$ and hence $\operatorname{Re}(\chi(\sigma(e_r))) > \cos(2\pi/m)$. Evaluating the biadjacency operator $A_{\mathcal{G}^\sigma}$ on the unit vectors $f_U(u, g) = f_W(w, g) := (v_0 \ell)^{-1/2} \chi(g)$ (orthogonal to the trivial subspace $\C^{v_0} \otimes \mathbf{1}_G$) yields
+\begin{equation}
+\label{eq:A1-rayleigh}
+\begin{aligned}
+\operatorname{Re}\langle f_W,\, A_{\mathcal{G}^\sigma} f_U \rangle
+&= \frac{1}{v_0} \sum_{r=1}^{v_0 \Delta_0} \operatorname{Re}\bigl(\chi(\sigma(e_r))\bigr) \\
+&> \Delta_0 \cos(2\pi/m).
+\end{aligned}
+\end{equation}
+Thus, because $f_U, f_W \perp \C^{v_0} \otimes \mathbf{1}_G$, the variational characterization of the second singular value yields $\sigma_2(A_{\mathcal{G}^\sigma}) \ge \operatorname{Re}\langle f_W, A_{\mathcal{G}^\sigma} f_U\rangle > \Delta_0 \cos(2\pi/m)$ (and if $\mathcal{G}^\sigma$ is disconnected, $\sigma_2(A_{\mathcal{G}^\sigma}) = \Delta_0$ automatically). Setting $m = 10$ ($\cos(\pi/5) = \frac{1 + \sqrt{5}}{4} > 0.809 > 0.8$) forces $\ell \le 10^{v_0 \Delta_0}$, i.e., $v_0 \ge (\log_{10} \ell)/\Delta_0 = \Omega_{\Delta_0}(\log \ell)$, whenever $\sigma_2(A_{\mathcal{G}^\sigma}) \le 0.8 \Delta_0$.
+
+Applying this barrier to any constant-rate Abelian chimney--pyramid cascade with chimney depth $L = \Omega(\log \ell)$ (which is forced by the light-cone bound of Proposition~\ref{prop:lean-R2} whenever $d = \ell^{\Omega(1)}$), $\Rpyr = \lceil \log_2 L \rceil$, and isolated replicated top pyramid leaves of width $u = k_0 v_0$ inflates the raw blocklength to $N = \Theta(L^2 (k_0 v_0)^2 \ell) = \Omega(\ell \log^4 \ell)$ (with weight-$5$-reduced blocklength $n \ge N$), while the top pyramid leaves cap $d \le k_0 v_0 \ell + 1 = O(\ell \log \ell)$. For $v_0 \le \ell$ we have $\log N = \Theta(\log \ell)$ and thus $d/N = O_{\Delta_0}(1/\log^3 \ell) = O_{\Delta_0}(1/\log^3 N)$, while if $v_0 > \ell$ then $d/N = O(k_0/(L^2 v_0)) = O(k_0/(L\sqrt{N})) \ll 1/\log^3 N$; since $n \ge N$ (and $d(\mathcal{C}) \le O_{\Delta_0}(d)$), this yields $d/N = O_{\Delta_0}(1/\log^3 N)$ (and hence $O_{\Delta_0}(1/\log^3 n)$). Non-Abelian groups are therefore algebraically essential to remove the third logarithmic factor.
+\end{proof}
+
+\subsection{Universal Skip-Staircase Ceiling (Theorem~\ref{thm:main-A2} / A2)}
+\label{sec:imp-A2}
+
+A depth-$D$ \emph{zero-fill-in skip-staircase} matrix $H \in \calR^{m \times n}$ over $\calR = \Ftwo[G]$ generalizes~\eqref{eq:H-staircase} by allowing \emph{arbitrary} upper-triangular skip blocks $B_{i, p} := H_{R_i, C_p}$ ($p \ge i$) while keeping $H_{R_i, C_{i-1}} = I_{n_{i-1}}$ and $H_{R_i, C_p} = 0$ for $p < i - 1$. Using 1-based shear indexing here (shifted by $+1$ relative to Section~\ref{sec:staircase-elim}'s $T = E_0 \cdots E_{D-1}$, and writing $M_{\mathrm{elim}}$ to distinguish it from $M = |E|$ in Section~\ref{sec:imp-A1}), define the block shear $E_p = I + \mathbf{N}_p$ ($1 \le p \le D$) whose sole nonzero block column is $C_p$ with entries $(B_{r+1, p})_{r=0}^{p-1}$ in row blocks $C_r$ ($0 \le r < p$); this again satisfies $\mathbf{N}_p^2 = 0$, $E_p^2 = I$, and $H M_{\mathrm{elim}} = [0 \mid I_m]$ for $M_{\mathrm{elim}} = E_1 E_2 \cdots E_D$ with zero fill-in.
+
+\begin{proposition}[Universal Skip-Staircase Distance Upper Bound]
+\label{prop:univ-staircase-ub}
+Combining the standard product-code upper bound $d_X \le d(\ker H_1)$~\cite{TillichZemor2014,PanteleevKalachev2022_almost,PanteleevKalachev2022_good} with rank-nullity, let $G$ be any finite group of order $\ell \ge 1$ and let $(H_1, H_2)$ be any zero-fill-in skip-staircase pair over $\Ftwo[G]$ with $H_s \in \calR^{m_s \times n_s}$, $m_s, D_s \ge 1$, and $k_s := n_s - m_s \ge 1$. Then $\mathcal{Q} = \LP_G(H_1, H_2)$ obeys
+\begin{equation}
+\label{eq:univ-ub}
+d_X(\mathcal{Q}) \;\le\; m_1 \ell + 1, \qquad d_Z(\mathcal{Q}) \;\le\; m_2 \ell + 1.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $k_1 = n_1 - m_1 \ge 1$, we have $m_1 \ell + 1 \le n_1 \ell$. Restricting $\BL(H_1) : \Ftwo^{n_1 \ell} \to \Ftwo^{m_1 \ell}$ to any $m_1 \ell + 1$ coordinates yields by rank-nullity a nonzero vector $c \in \ker(\BL(H_1))$ of weight $1 \le |c| \le m_1 \ell + 1$. Fix any column $j_0 \in K_{\mathrm{top}, 2}$ (the leading $k_2 \ge 1$ columns of $H_2$) and form the $1$-cycle $L_X := (c e_{j_0}^T,\, 0) \in \ker\partial_1$ of weight $\le m_1 \ell + 1$. If $L_X$ were a boundary $\partial_2(W) = (W H_2, H_1 W)$, right-multiplying $W H_2 = c e_{j_0}^T$ by $M_2 := M_{\mathrm{elim}, 2}$ (which satisfies $H_2 M_2 = [0 \mid I_{m_2}]$ and whose top block row $K_{\mathrm{top}, 2}$ equals $[I_{k_2} \mid 0]$, preserving column $j_0$ of $c e_{j_0}^T$) would give $[0 \mid W] = c e_{j_0}^T$, contradicting $c \neq 0$ in column $j_0$. Thus $L_X \notin \im\partial_2$ and $d_X(\mathcal{Q}) \le m_1 \ell + 1$; swapping factors and applying Proposition~\ref{prop:lean-R1} gives $d_Z(\mathcal{Q}) \le m_2 \ell + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-A2}]
+Assume without loss of generality that $D_{\max} = D_2 \ge 1$ (otherwise swap $H_1 \leftrightarrow H_2$ via Proposition~\ref{prop:lean-R1}).
+
+\emph{Boundary case ($D_1 = 0$):} Here $m_1 = 0$, $H_Z$ has zero rows, $Q_{11} = \emptyset$, and $H_X = \widehat{\mathbf{H}_2}^{(n_1)} := I_{n_1} \otimes \BR(H_2)$ (with corresponding elimination operator $\widehat{\mathbf{M}_2}^{(n_1)} := I_{n_1} \otimes \BR(M_{\mathrm{elim}, 2})$). Any weight-$1$ $X$-operator on a wire in $K_{\mathrm{top}, 1} \times K_{\mathrm{top}, 2} \times G$ lies in $\ker H_Z = \Ftwo^N$ and outside $\row H_X$ (since right-multiplying $\row H_X$ by $\widehat{\mathbf{M}_2}^{(n_1)}$ maps it onto $[n_1] \times P_2 \times G$ while fixing $K_{\mathrm{top}, 2}$). Hence $d(\mathcal{Q}) = 1 \le \min(N/(D_{\max} + 1),\, 2^{1 + 2\Delta_{\max} D_{\max}})$, as $N = n_1 n_2 \ell \ge D_{\max} + 1$ and $\Delta_{\max}, D_{\max} \ge 1$.
+
+\emph{Step 1 (Main case: single-slice algebraic ceiling):} Assume $D_1, D_2 \ge 1$, so $m_1, m_2 \ge 1$. Because every slice has width $\ge 1$, we have $m_1 + 1 \le n_1$ and $n_2 = \sum_{p=0}^{D_2} n_{2, p} \ge D_{\max} + 1$. Proposition~\ref{prop:univ-staircase-ub} therefore yields the algebraic slice ceiling
+\begin{widetext}
+\begin{equation}
+\label{eq:A2-alg}
+d(\mathcal{Q}) \;\le\; d_X(\mathcal{Q}) \;\le\; m_1 \ell + 1 \;\le\; n_1 \ell \;\le\; \frac{(n_1 n_2 + m_1 m_2)\ell}{n_2} \;\le\; \frac{N}{D_{\max} + 1}.
+\end{equation}
+\end{widetext}
+
+\emph{Step 2 (Causal light-cone ceiling):} Denote by $\mathbf{N}_p^{(s)} := \BL(E_p^{(s)} - I)$ the binary strictly upper-triangular nilpotent part of the $p$-th shear on factor $s \in \{1, 2\}$, and by $\Delta(\mathbf{N}_p^{(s)})$ its maximum row/column weight. Because the control block $C_p$ of each multi-target skip shear $E_p^{(s)}$ is strictly disjoint from the union of target blocks $\bigsqcup_{r < p} C_r$, K\"onig's edge-coloring theorem decomposes $\BL(E_p^{(s)})$ into exactly $\Delta(\mathbf{N}_p^{(s)})$ parallel two-qubit $\CX$ layers. Since $K \ge 1$ and $\Delta(\mathbf{N}_p^{(s)}) \le \Delta_{\max}$, the zero-workspace Clifford encoder of Theorem~\ref{thm:lean-T2} (using $M_{\mathrm{elim}, s} = E_1^{(s)} \cdots E_{D_s}^{(s)}$) achieves two-qubit depth $\Ttwo \le 1 + \Delta_{\max}(D_1 + D_2) \le 1 + 2\Delta_{\max} D_{\max}$ (where the $+1$ comes from Stage~1 $U_{\mathrm{Bell}}$, since $\Ttwo$ excludes the single-qubit Stage~0 Hadamards). By the causal light-cone bound (Proposition~\ref{prop:lean-R2}),
+\begin{equation}
+\label{eq:A2-cone}
+d(\mathcal{Q}) \;\le\; 2^{\Ttwo} \;\le\; 2^{1 + 2\Delta_{\max} D_{\max}}.
+\end{equation}
+
+\emph{Step 3 (Balancing the two bounds):} Over $N \ge 2$, the smooth function $f(N) := \frac{\log_2 N}{2\sqrt{N}}$ peaks at $N = e^2$ with $f(e^2) = \frac{1}{e \ln 2} < 0.531 < 1 \le \Delta_{\max}$. Splitting at $D_{\max} = \frac{\log_2 N}{4\Delta_{\max}}$ finishes the proof:
+if $D_{\max} \le \frac{\log_2 N}{4\Delta_{\max}}$, then
+\[
+d(\mathcal{Q}) \le 2\sqrt{N} = 4 f(N)\,\frac{N}{\log_2 N} < \frac{4\Delta_{\max} N}{\log_2 N};
+\]
+whereas if $D_{\max} > \frac{\log_2 N}{4\Delta_{\max}}$, then
+\[
+d(\mathcal{Q}) \le \frac{N}{D_{\max} + 1} < \frac{4\Delta_{\max} N}{\log_2 N}. \qedhere
+\]
+\end{proof}
+
+\paragraph*{Implications for Open Problem~\texttt{op\_62c9d73ced040f87}.}
+Theorem~\ref{thm:main-A2} pinpoints the exact trade-off between this work and Zhu \textit{et al.}~\cite{ZhuLinZhengWang2026}. Constant-degree skip-staircase elimination delivers exact linear gate count $O(n)$ and depth $\Theta(\log n)$ because each shear acts once on its slice and telescopes linearly---yet partitioning into $D_{\max} = \Omega(\log N)$ slices forces $n_2 \ge D_{\max} + 1$, exposing a $1$-dimensional kernel cycle of weight $\le N/(D_{\max} + 1) = O(N/\log N)$. (The remaining single $\log n$ gap between Theorems~\ref{thm:main-lean}--\ref{thm:main-lps} at $\Theta(n/\log_2^2 n)$ and Theorem~\ref{thm:main-A2} at $O(n/\log_2 n)$ arises because a symmetric lifted product of two $D$-slice staircases pays a factor of $D^2$ in $N = \Theta(D^2 |G|)$ relative to a single-leaf cycle of weight $O(|G|)$, whereas Theorem~\ref{thm:main-A2}'s single-factor slice bound $N/n_2$ divides only by one factor of $D$.) Crossing past $N/\log N$ into linear distance $\Theta(n)$ therefore \emph{forces} any construction to leave constant-degree skip-staircase lifted products behind, precisely as Ref.~\cite{ZhuLinZhengWang2026} does via iterated $2$-group extensions and in-block borrowing (at superlinear gate cost $n(\log n)^{1/2+o(1)}$). Closing the remaining gap is thus cleanly reduced to finding a non-staircase encoding primitive whose gate count telescopes linearly.

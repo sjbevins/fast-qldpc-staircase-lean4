@@ -9,3 +9,11 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+*.aux
+*.blg
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz
+mainNotes.bib

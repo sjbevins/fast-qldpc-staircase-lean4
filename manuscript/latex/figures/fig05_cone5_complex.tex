@@ -1,0 +1,309 @@
+% Fig. 5: Three-layer prism-and-cap complex X_simp(Gamma), 2-wide ladder L_c, & visual 3-phase collapse
+% Restrained Ink/Gray + Navy + sparse Crimson palette; wide C_i padding; clean stub clearance
+\documentclass[border=6pt]{standalone}
+\input{styles.tex}
+\begin{document}
+\begin{tikzpicture}[pub,
+  vtx/.style={circle, draw=Ink, fill=white, minimum size=5.2pt, inner sep=0pt, line width=0.75pt},
+  vtxf/.style={circle, draw=Ink, fill=Ink, minimum size=4.6pt, inner sep=0pt},
+  midv/.style={rectangle, draw=Navy, fill=white, minimum size=4.8pt, inner sep=0pt, line width=0.8pt},
+  capv/.style={diamond, draw=Navy, fill=NavyTint, minimum size=6.0pt, inner sep=0pt, line width=0.8pt},
+  ladv/.style={rectangle, draw=Navy, fill=Navy, minimum size=4.8pt, inner sep=0pt},
+  attedge/.style={line width=1.40pt, draw=Navy},
+  chordedge/.style={line width=1.15pt, draw=Crimson, dash pattern=on 3.2pt off 1.8pt},
+  treeedge/.style={line width=0.95pt, draw=Ink},
+]
+
+  % =============================================================== (a) ======
+  \node[anchor=north west, inner sep=0pt] at (0.0, 10.95) {\panel{a}\; Base graph $\Gamma$ ($c{=}3,\;\beta_1{=}1,\;H_{\mathrm{prism}}{=}2$)};
+
+  \begin{scope}[shift={(0.08, 5.72)}]
+    % Generously padded component boxes (>= 0.30 cm clearance around every label)
+    \draw[hair, densely dotted] (0.00, 1.18) rectangle (3.14, 4.62);
+    \node[glbl, anchor=north west] at (0.08, 4.54) {$C_0$};
+
+    \coordinate (v0) at (1.57, 3.20);
+    \coordinate (v1) at (0.86, 1.92);
+    \coordinate (v2) at (2.28, 1.92);
+    \coordinate (v3) at (1.57, 4.22);
+
+    \draw[attedge] (v0) -- (v1)
+      node[midway, left=3pt, font=\footnotesize, text=Navy] {$e_0^{\mathrm{att}}$};
+    \draw[treeedge] (v0) -- (v2)
+      node[midway, right=2.5pt, font=\footnotesize, text=Ink] {$e_0$};
+    \draw[treeedge] (v0) -- (v3);
+    \draw[chordedge] (v1) -- (v2)
+      node[midway, below=3pt, font=\footnotesize, text=Crimson] {$e_1^*$};
+
+    \node[vtx] at (v0) {}; \node[slbl, right=4pt] at (v0) {$v_0$};
+    \node[vtx] at (v1) {}; \node[slbl, left=4pt]  at (v1) {$v_1$};
+    \node[vtx] at (v2) {}; \node[slbl, right=4pt] at (v2) {$v_2$};
+    \node[vtx] at (v3) {}; \node[slbl, right=4pt] at (v3) {$v_3$};
+
+    \draw[hair, densely dotted] (3.36, 1.18) rectangle (4.62, 4.62);
+    \node[glbl, anchor=north west] at (3.44, 4.54) {$C_1$};
+
+    \coordinate (v4) at (3.82, 3.40);
+    \coordinate (v5) at (3.82, 1.92);
+    \draw[attedge] (v4) -- (v5)
+      node[midway, right=3pt, font=\footnotesize, text=Navy] {$e_1^{\mathrm{att}}$};
+    \node[vtx] at (v4) {}; \node[slbl, above=3.5pt] at (v4) {$v_4$};
+    \node[vtx] at (v5) {}; \node[slbl, below=3.5pt] at (v5) {$v_5$};
+
+    \draw[hair, densely dotted] (4.84, 1.18) rectangle (5.68, 4.62);
+    \node[glbl, anchor=north west] at (4.92, 4.54) {$C_2$};
+
+    \coordinate (v6) at (5.26, 2.66);
+    \node[vtx] at (v6) {}; \node[slbl, below=4pt] at (v6) {$v_6$};
+
+    \draw[treeedge]  (0.08, 0.78) -- (0.58, 0.78);
+    \node[slbl, anchor=west] at (0.66, 0.78) {forest $F_\Gamma$};
+    \draw[attedge]   (2.26, 0.78) -- (2.76, 0.78);
+    \node[slbl, anchor=west, text=Navy] at (2.84, 0.78) {$e_i^{\mathrm{att}}\!\in\!F_\Gamma$};
+    \draw[chordedge] (0.08, 0.30) -- (0.58, 0.30);
+    \node[slbl, anchor=west, text=Crimson] at (0.66, 0.30) {chord $e_1^*$};
+    \node[glbl, anchor=west] at (2.68, 0.30) {$n_\Gamma{=}7,\;m_\Gamma{=}5$};
+  \end{scope}
+
+  % =============================================================== (b) ======
+  \node[anchor=north west, inner sep=0pt] at (6.25, 10.95) {\panel{b}\; Layers 1--2 over $e=\{u,w\}$};
+
+  \begin{scope}[shift={(6.58, 5.94)}]
+    \coordinate (bu)  at (0.45, 0.55);
+    \coordinate (bw)  at (3.15, 0.55);
+    \coordinate (tu1) at (0.45, 2.25);
+    \coordinate (me1) at (1.80, 2.25);
+    \coordinate (tw1) at (3.15, 2.25);
+    \coordinate (tu2) at (0.45, 3.85);
+    \coordinate (me2) at (1.80, 3.85);
+    \coordinate (tw2) at (3.15, 3.85);
+
+    \fill[ShadeA]   (bu) -- (bw) -- (tw1) -- (me1) -- (tu1) -- cycle;
+    \fill[white]    (tu1) -- (me1) -- (me2) -- (tu2) -- cycle;
+    \fill[ShadeB!55](me1) -- (tw1) -- (tw2) -- (me2) -- cycle;
+
+    \node[slbl] at (1.80, 1.35) {$\mathrm{col}(e)$ ($5$-gon)};
+    \node[slbl, text=Ink] at (1.125, 3.05) {$\mathrm{psq}_u$};
+    \node[slbl, text=Ink] at (2.475, 3.05) {$\mathrm{psq}_w$};
+
+    \draw[boldl] (bu) -- (bw);
+    \draw[medl]  (bu) -- (tu1) -- (tu2) (bw) -- (tw1) -- (tw2) (me1) -- (me2);
+    \draw[medl]  (tu1) -- (me1) -- (tw1) (tu2) -- (me2) -- (tw2);
+
+    \node[vtxf] at (bu)  {}; \node[slbl, below=3pt] at (bu)  {$b_u$};
+    \node[vtxf] at (bw)  {}; \node[slbl, below=3pt] at (bw)  {$b_w$};
+    \node[vtx]  at (tu1) {}; \node[slbl, left=2pt]  at (tu1) {$(t_u,1)$};
+    \node[midv] at (me1) {}; \node[slbl, below=3pt, text=Navy] at (me1) {$(m_e,1)$};
+    \node[vtx]  at (tw1) {}; \node[slbl, right=2pt] at (tw1) {$(t_w,1)$};
+    \node[vtx]  at (tu2) {}; \node[slbl, left=2pt]  at (tu2) {$(t_u,2)$};
+    \node[midv] at (me2) {}; \node[slbl, above=3pt, text=Navy] at (me2) {$(m_e,2)$};
+    \node[vtx]  at (tw2) {}; \node[slbl, right=2pt] at (tw2) {$(t_w,2)$};
+
+    \node[glbl, anchor=west] at (4.20, 0.55) {$y{=}0$};
+    \node[glbl, anchor=west] at (4.20, 2.25) {$y{=}1$};
+    \node[glbl, anchor=west] at (4.20, 3.85) {$y{=}H_{\mathrm{prism}}$};
+  \end{scope}
+
+  % =============================================================== (c) ======
+  \node[anchor=north west, inner sep=0pt] at (11.90, 10.95) {\panel{c}\; Layer 3 cap $D_1$ at $y{=}1$};
+
+  \begin{scope}[shift={(14.48, 8.36)}]
+    \def\Rout{1.58}
+    \def\Rin{0.68}
+    \coordinate (tv0) at ( 90:\Rout);
+    \coordinate (me1) at (150:\Rout);
+    \coordinate (tv1) at (210:\Rout);
+    \coordinate (me2) at (270:\Rout);
+    \coordinate (tv2) at (330:\Rout);
+    \coordinate (me0) at ( 30:\Rout);
+
+    \coordinate (z0) at ( 30:\Rin);
+    \coordinate (z1) at (150:\Rin);
+    \coordinate (z2) at (270:\Rin);
+
+    \fill[ShadeA]   (me0) -- (tv0) -- (me1) -- (z1) -- (z0) -- cycle;
+    \fill[white]    (me1) -- (tv1) -- (me2) -- (z2) -- (z1) -- cycle;
+    \fill[ShadeB!50](me2) -- (tv2) -- (me0) -- (z0) -- (z2) -- cycle;
+    \fill[NavyTint] (z0) -- (z1) -- (z2) -- cycle;
+
+    \draw[treeedge] (me0) -- (tv0);
+    \draw[attedge]  (tv0) -- (me1) -- (tv1);
+    \draw[treeedge] (tv2) -- (me0);
+    \draw[chordedge] (tv1) -- (me2) -- (tv2);
+
+    \draw[medl, draw=Ink] (me0) -- (z0) (me1) -- (z1) (me2) -- (z2);
+    \draw[medl, draw=Navy] (z0) -- (z1) -- (z2) -- cycle;
+
+    \node[slbl] at ( 90:1.04) {$\mathrm{ring}_0$};
+    \node[slbl, text=Ink] at (210:1.04) {$\mathrm{ring}_1$};
+    \node[slbl, text=Ink] at (330:1.04) {$\mathrm{ring}_2$};
+    \node[slbl, text=Navy] at (0, 0.05) {$3$-gon};
+
+    \node[vtx]  at (tv0) {}; \node[slbl, above=3pt] at (tv0) {$(t_{v_0},1)$};
+    \node[midv] at (me1) {}; \node[slbl, anchor=east] at ($(me1)+(-0.10,0.08)$) {$(m_{e_0^{\mathrm{att}}},1)$};
+    \node[vtx]  at (tv1) {}; \node[slbl, anchor=east] at ($(tv1)+(-0.10,-0.06)$) {$(t_{v_1},1)$};
+    \node[midv, draw=Crimson, fill=CrimsonTint] at (me2) {};
+    \node[slbl, below=3pt, text=Crimson] at (me2) {$(m_{e_1^*},1)$};
+    \node[vtx]  at (tv2) {}; \node[slbl, anchor=west] at ($(tv2)+(0.10,-0.06)$) {$(t_{v_2},1)$};
+    \node[midv] at (me0) {}; \node[slbl, anchor=west] at ($(me0)+(0.10,0.08)$) {$(m_{e_0},1)$};
+
+    \node[capv] at (z0) {}; \node[slbl, anchor=south, text=Navy] at ($(z0)+(-0.02, 0.14)$) {$z_0$};
+    \node[capv] at (z1) {}; \node[slbl, anchor=south, text=Navy] at ($(z1)+( 0.02, 0.14)$) {$z_1$};
+    \node[capv] at (z2) {}; \node[slbl, anchor=west,  text=Navy] at ($(z2)+( 0.12,-0.02)$) {$z_2$};
+
+    \node[glbl, align=center] at (0, -2.42)
+      {$z_j \equiv z(1,j)$;\; $3$ ring $5$-gons $+$ $1$ cap $3$-gon};
+  \end{scope}
+
+  % =============================================================== (d) ======
+  \node[anchor=north west, inner sep=0pt] at (0.0, 5.15) {\panel{d}\; Disk-free top level $y{=}H_{\mathrm{prism}}$: $2$-wide ladder $\mathcal{L}_c$};
+
+  \begin{scope}[shift={(0.22, 0.05)}]
+    \coordinate (la0) at (0.95, 4.10); \coordinate (lb0) at (2.30, 3.45);
+    \coordinate (la1) at (3.85, 4.10); \coordinate (lb1) at (5.20, 3.45);
+    \coordinate (la2) at (6.75, 4.10); \coordinate (lb2) at (8.10, 3.45);
+
+    \coordinate (tu0) at (0.95, 2.35); \coordinate (me0t) at (2.30, 1.70);
+    \coordinate (tu1) at (3.85, 2.35); \coordinate (me1t) at (5.20, 1.70);
+    \coordinate (tu2) at (6.75, 2.35);
+
+    % Continuation stubs angled UP-LEFT / RIGHT so (t_{v_0},2) sits completely clear below!
+    \draw[hair] (tu0) -- (0.38, 2.86) (tu0) -- (0.34, 2.50);
+    \draw[hair] (me0t) -- (2.68, 1.88);
+    \draw[hair] (me1t) -- (5.58, 1.88);
+
+    \fill[ShadeA] (tu0) -- (me0t) -- (lb0) -- (la0) -- cycle;
+    \fill[ShadeA] (tu1) -- (me1t) -- (lb1) -- (la1) -- cycle;
+
+    \draw[medl, draw=Ink] (tu0) -- (la0) (me0t) -- (lb0);
+    \draw[medl, draw=Ink] (tu1) -- (la1) (me1t) -- (lb1);
+    \draw[medl, draw=Crimson, dash pattern=on 3pt off 1.8pt] (tu2) -- (la2);
+
+    \draw[attedge] (tu0) -- (me0t);
+    \draw[attedge] (tu1) -- (me1t);
+
+    \fill[NavyTint, fill opacity=0.90] (la0) -- (lb0) -- (lb1) -- (la1) -- cycle;
+    \fill[NavyTint, fill opacity=0.90] (la1) -- (lb1) -- (lb2) -- (la2) -- cycle;
+
+    \draw[white, line width=2.8pt] (lb0) -- (lb1) -- (lb2);
+    \draw[medl, draw=Navy] (la0) -- (la1) -- (la2);
+    \draw[medl, draw=Navy] (lb0) -- (lb1) -- (lb2);
+    \draw[boldl, draw=Navy] (la0) -- (lb0) (la1) -- (lb1) (la2) -- (lb2);
+
+    \node[slbl, text=Navy] at (3.08, 3.78) {$\mathrm{lad\_sq}(0)$};
+    \node[slbl, text=Navy] at (5.98, 3.78) {$\mathrm{lad\_sq}(1)$};
+    \node[font=\scriptsize, text=Ink, fill=ShadeA, inner sep=1.2pt] at (1.625, 2.75) {$\mathrm{lad\_att}(0)$};
+    \node[font=\scriptsize, text=Ink, fill=ShadeA, inner sep=1.2pt] at (4.525, 2.75) {$\mathrm{lad\_att}(1)$};
+    \node[slbl, text=Crimson, right=3pt] at (6.77, 2.86) {spoke ($C_2$)};
+
+    \foreach \i/\p in {0/la0, 1/la1, 2/la2}{
+      \node[ladv] at (\p) {};
+      \node[slbl, above=3pt, text=Navy] at (\p) {$\mathrm{lad}_a(\i)$};
+    }
+    \foreach \i/\p in {0/lb0, 1/lb1, 2/lb2}{
+      \node[ladv] at (\p) {};
+    }
+    \node[slbl, anchor=north west, text=Navy] at ($(lb0)+(0.04,-0.02)$) {$\mathrm{lad}_b(0)$};
+    \node[slbl, anchor=north west, text=Navy] at ($(lb1)+(0.04,-0.02)$) {$\mathrm{lad}_b(1)$};
+    \node[slbl, anchor=north east, text=Navy] at ($(lb2)+(-0.02,-0.04)$) {$\mathrm{lad}_b(2)$};
+
+    % (t_{v_0},2) placed cleanly BELOW stubs with zero overlap!
+    \node[vtx]  at (tu0)  {}; \node[slbl, anchor=north east] at ($(tu0)+(-0.02,-0.14)$) {$(t_{v_0},2)$};
+    \node[midv] at (me0t) {}; \node[slbl, below=3pt, text=Navy] at (me0t) {$(m_{e_0^{\mathrm{att}}},2)$};
+    \node[vtx]  at (tu1)  {}; \node[slbl, anchor=north east] at ($(tu1)+(-0.04,-0.10)$) {$(t_{v_4},2)$};
+    \node[midv] at (me1t) {}; \node[slbl, below=3pt, text=Navy] at (me1t) {$(m_{e_1^{\mathrm{att}}},2)$};
+    \node[vtx]  at (tu2)  {}; \node[slbl, below=3pt] at (tu2) {$(t_{v_6},2)$};
+
+    \node[glbl] at (1.62, 0.85) {$C_0$ (edge-bearing)};
+    \node[glbl] at (4.52, 0.85) {$C_1$ (edge-bearing)};
+    \node[glbl] at (6.85, 0.85) {$C_2$ (isolated)};
+  \end{scope}
+
+  % =============================================================== (e) ======
+  \node[anchor=north west, inner sep=0pt] at (9.24, 5.15) {\panel{e}\; Three-phase discrete-Morse collapse};
+
+  \begin{scope}[shift={(9.24, 0.04)}]
+    \node[font=\footnotesize, text=InkGray, anchor=south] at (7.38, 4.54) {$(|V|, |E|, |F|)$};
+
+    % --- Row 1: Unzip cap D_1 (icon centered at x = 0.78) ---
+    \begin{scope}[shift={(0.78, 4.18)}]
+      \coordinate (h0) at (90:0.46);  \coordinate (h1) at (150:0.46);
+      \coordinate (h2) at (210:0.46); \coordinate (h3) at (270:0.46);
+      \coordinate (h4) at (330:0.46); \coordinate (h5) at (30:0.46);
+      \coordinate (c0) at (30:0.16);  \coordinate (c1) at (150:0.16);
+      \coordinate (c2) at (270:0.16);
+      \fill[ShadeA] (h0) -- (h1) -- (h2) -- (h3) -- (h4) -- (h5) -- cycle;
+      \fill[NavyTint!70] (c0) -- (c1) -- (c2) -- cycle;
+      \draw[thinl, draw=Ink!25] (h5) -- (c0) (h1) -- (c1) (h3) -- (c2);
+      \draw[thinl, draw=Ink!70] (h5) -- (h0) -- (h1) -- (h2) (h4) -- (h5);
+      \draw[chordedge, line width=1.05pt] (h2) -- (h3) -- (h4);
+      \draw[line width=0.55pt, draw=Navy!75] (c0) -- (c1) -- (c2) -- cycle;
+      \draw[-{Stealth[length=3.0pt,width=2.2pt]}, line width=0.80pt, draw=Crimson]
+        (-0.27,-0.27) -- (-0.13,-0.09);
+      \draw[-{Stealth[length=3.0pt,width=2.2pt]}, line width=0.80pt, draw=Crimson]
+        (0.27,-0.27) -- (0.13,-0.09);
+      \node[font=\footnotesize, text=Crimson, anchor=north, inner sep=1pt] at (0,-0.50) {$e_1^*$};
+    \end{scope}
+    \node[anchor=west, align=left, font=\footnotesize, text=Ink] at (1.66, 4.00)
+      {\textbf{\color{Crimson}1.\;Unzip cycle cap $D_1$}\\[1.6pt]
+       Peel from free chord $e_1^*$;\\
+       deletes cap \& ring faces.};
+    \node[anchor=west, font=\footnotesize, text=InkGray] at (6.72, 4.24)
+      {$(40, 62, 23)$};
+    \node[anchor=west, font=\footnotesize, text=Ink] at (6.30, 3.74) {$\to$};
+    \node[anchor=west, font=\footnotesize, text=Ink] at (6.72, 3.74)
+      {$(35, 50, 16)$};
+
+    % Hairline stops before right count cascade column
+    \draw[RuleGray!55, line width=0.45pt] (0.04, 3.28) -- (6.08, 3.28);
+    \draw[-{Stealth[length=3.4pt,width=2.4pt]}, line width=0.65pt, draw=InkGray] (7.38, 3.48) -- (7.38, 2.86);
+
+    % --- Row 2: Flatten prism to y = H_prism (icon centered at x = 0.78) ---
+    \begin{scope}[shift={(0.29, 2.21)}]
+      \fill[ShadeA]    (0,0)    rectangle (0.98,0.38);
+      \fill[ShadeB!50] (0,0.38) rectangle (0.98,0.78);
+      \draw[thinl, draw=Ink!65] (0,0) rectangle (0.98,0.78);
+      \draw[thinl, draw=Ink!65] (0,0.38) -- (0.98,0.38) (0.49,0.38) -- (0.49,0.78);
+      \draw[boldl, draw=Navy] (0,0.78) -- (0.98,0.78);
+      \draw[-{Stealth[length=3.5pt,width=2.5pt]}, line width=0.85pt, draw=Navy] (0.245,0.09) -- (0.245,0.69);
+      \draw[-{Stealth[length=3.5pt,width=2.5pt]}, line width=0.85pt, draw=Navy] (0.735,0.09) -- (0.735,0.69);
+    \end{scope}
+    \node[anchor=west, align=left, font=\footnotesize, text=Ink] at (1.66, 2.60)
+      {\textbf{\color{Navy}2.\;Flatten prism to $y{=}H_{\mathrm{prism}}$}\\[1.6pt]
+       Collapse collars \& prism\\
+       squares up to top level.};
+    \node[anchor=west, font=\footnotesize, text=Ink] at (6.30, 2.60) {$\to$};
+    \node[anchor=west, font=\footnotesize, text=Ink] at (6.72, 2.60)
+      {$(17, 20, 4)$};
+
+    \draw[RuleGray!55, line width=0.45pt] (0.04, 1.94) -- (6.08, 1.94);
+    \draw[-{Stealth[length=3.4pt,width=2.4pt]}, line width=0.65pt, draw=InkGray] (7.38, 2.34) -- (7.38, 1.50);
+
+    % --- Row 3: Collapse ladder L_c -> lad_a(0) (icon centered at x = 0.78) ---
+    \begin{scope}[shift={(0.25, 0.80)}]
+      \fill[NavyTint] (0,0.32) rectangle (1.06,0.64);
+      \fill[ShadeA]   (0,0.00) rectangle (0.28,0.32);
+      \fill[ShadeA]   (0.53,0.00) rectangle (0.81,0.32);
+      \draw[thinl, draw=Navy!85] (0,0.32) rectangle (1.06,0.64);
+      \draw[thinl, draw=Navy!85] (0.53,0.32) -- (0.53,0.64);
+      \draw[thinl, draw=Ink!65] (0,0.00) rectangle (0.28,0.32) (0.53,0.00) rectangle (0.81,0.32);
+      \draw[chordedge, line width=0.80pt] (1.06,0.32) -- (1.06,0.00);
+      \draw[-{Stealth[length=3.5pt,width=2.5pt]}, line width=0.85pt, draw=Navy] (0.98,0.48) -- (0.12,0.48);
+      \draw[-{Stealth[length=3.2pt,width=2.3pt]}, line width=0.75pt, draw=Navy] (0.14,0.06) -- (0.14,0.42);
+      \fill[Navy] (0,0.64) circle (2.5pt);
+      \node[font=\footnotesize, text=Navy, anchor=south west] at (-0.08,0.69) {$\mathrm{lad}_a(0)$};
+    \end{scope}
+    \node[anchor=west, align=left, font=\footnotesize, text=Ink] at (1.66, 1.24)
+      {\textbf{\color{Ink}3.\;Collapse ladder $\mathcal{L}_c$}\\[1.6pt]
+       Prune leaves \& sweep\\
+       right-to-left to $\mathrm{lad}_a(0)$.};
+    \node[anchor=west, font=\footnotesize\bfseries, text=Navy] at (6.30, 1.24) {$\to$};
+    \node[anchor=west, font=\footnotesize\bfseries, text=Navy] at (6.72, 1.24)
+      {$(1, 0, 0)$};
+
+    % Clean bottom summary line
+    \node[font=\footnotesize, text=InkGray, anchor=center] at (4.10, 0.30)
+      {Every step preserves $\chi = 1$, proving $H_*(\Xsimp(\Gamma);\F_2) = (\F_2, 0, 0)$.};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

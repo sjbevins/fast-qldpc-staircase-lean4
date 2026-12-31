@@ -1,0 +1,160 @@
+% Fig. 3: Concrete worked finite staircase encoder for [[20, 4, 3; 5]] over C_4
+% Exact 1:1 body-text scale (~18.0 cm width at 10pt), matching PRX Quantum normalsize/small text
+\documentclass[10pt,border=6pt]{standalone}
+\input{styles.tex}
+\begin{document}
+\begin{tikzpicture}[pub]
+
+  % ---- Alternating monochrome register bands (20 wires, pitch 0.41 cm) ----
+  \def\dy{0.41}
+  \def\xstart{0.48}
+  \def\xend{12.16}
+  \fill[ShadeA!70] (\xstart,  0.20)         rectangle (\xend, -3*\dy-0.205);   % L_in (0..3)
+  \fill[white]     (\xstart, -3*\dy-0.205)  rectangle (\xend, -7*\dy-0.205);   % A_X^kp (4..7)
+  \fill[ShadeA!70] (\xstart, -7*\dy-0.205)  rectangle (\xend, -11*\dy-0.205);  % A_Z^pk (8..11)
+  \fill[white]     (\xstart, -11*\dy-0.205) rectangle (\xend, -15*\dy-0.205);  % P_12 (12..15)
+  \fill[ShadeA!70] (\xstart, -15*\dy-0.205) rectangle (\xend, -19*\dy-0.205);  % Q_11 (16..19)
+
+  \foreach \k in {3,7,11,15} {
+    \pgfmathsetmacro{\yy}{-\k*\dy-0.205}
+    \draw[Ink!24, densely dashed, line width=0.40pt] (\xstart,\yy) -- (\xend,\yy);
+  }
+
+  % ---- 20 qubit wires and wire indices ----
+  \foreach \i in {0,...,19} {
+    \pgfmathsetmacro{\yy}{-\i*\dy}
+    \draw[qw] (\xstart,\yy) -- (\xend,\yy);
+    \node[font=\small, text=InkGray, anchor=east, inner sep=1.2pt] at (-0.08,\yy) {$\i$};
+  }
+
+  % ---- Input |0> states on ancilla code qubits (4..19) ----
+  \foreach \i in {4,...,19} {
+    \pgfmathsetmacro{\yy}{-\i*\dy}
+    \node[font=\small, text=Ink, anchor=east, inner sep=1.0pt] at (0.45,\yy) {$|0\rangle$};
+  }
+
+  % ---- Stage 0: Hadamards on A_X = A_X^kp U P_12 ----
+  \foreach \i in {4,5,6,7,12,13,14,15} {
+    \pgfmathsetmacro{\yy}{-\i*\dy}
+    \node[qgate, minimum width=13pt, minimum height=9.8pt, inner sep=0.8pt, font=\small]
+      at (0.90,\yy) {$H$};
+  }
+
+  % ---- Stage 1: Bell pairs (L1, P_12 -> Q_11) in Ink ----
+  \cnot[Ink]{2.02}{-12*\dy}{-16*\dy}
+  \cnot[Ink]{2.32}{-13*\dy}{-17*\dy}
+  \cnot[Ink]{2.62}{-14*\dy}{-18*\dy}
+  \cnot[Ink]{2.92}{-15*\dy}{-19*\dy}
+
+  % ---- Stage 2a: Right shear R_2((E_0^(2))*) (L2, L3) in Crimson ----
+  \cnot[Crimson]{3.92}{-4*\dy}{0}
+  \cnot[Crimson]{4.22}{-5*\dy}{-\dy}
+  \cnot[Crimson]{4.52}{-6*\dy}{-2*\dy}
+  \cnot[Crimson]{4.82}{-7*\dy}{-3*\dy}
+  \cnot[Crimson]{3.92}{-12*\dy}{-8*\dy}
+  \cnot[Crimson]{4.22}{-13*\dy}{-9*\dy}
+  \cnot[Crimson]{4.52}{-14*\dy}{-10*\dy}
+  \cnot[Crimson]{4.82}{-15*\dy}{-11*\dy}
+
+  \cnot[Crimson]{5.36}{-4*\dy}{-3*\dy}
+  \cnot[Crimson]{5.66}{-5*\dy}{0}
+  \cnot[Crimson]{5.96}{-6*\dy}{-\dy}
+  \cnot[Crimson]{6.26}{-7*\dy}{-2*\dy}
+  \cnot[Crimson]{5.36}{-12*\dy}{-11*\dy}
+  \cnot[Crimson]{5.66}{-13*\dy}{-8*\dy}
+  \cnot[Crimson]{5.96}{-14*\dy}{-9*\dy}
+  \cnot[Crimson]{6.26}{-15*\dy}{-10*\dy}
+
+  % ---- Stage 2b: Left shear L_1(E_0^(1)) (L4, L5) in Navy ----
+  \cnot[Navy]{7.10}{0}{-8*\dy}
+  \cnot[Navy]{7.40}{-\dy}{-9*\dy}
+  \cnot[Navy]{7.70}{-2*\dy}{-10*\dy}
+  \cnot[Navy]{8.00}{-3*\dy}{-11*\dy}
+  \cnot[Navy]{8.30}{-4*\dy}{-12*\dy}
+  \cnot[Navy]{8.60}{-5*\dy}{-13*\dy}
+  \cnot[Navy]{8.90}{-6*\dy}{-14*\dy}
+  \cnot[Navy]{9.20}{-7*\dy}{-15*\dy}
+
+  \cnot[Navy]{9.74}{0}{-9*\dy}
+  \cnot[Navy]{10.04}{-\dy}{-10*\dy}
+  \cnot[Navy]{10.34}{-2*\dy}{-11*\dy}
+  \cnot[Navy]{10.64}{-3*\dy}{-8*\dy}
+  \cnot[Navy]{10.94}{-4*\dy}{-13*\dy}
+  \cnot[Navy]{11.24}{-5*\dy}{-14*\dy}
+  \cnot[Navy]{11.54}{-6*\dy}{-15*\dy}
+  \cnot[Navy]{11.84}{-7*\dy}{-12*\dy}
+
+  % ---- Left register braces and body-size labels ----
+  \draw[brace] (-0.54,-3*\dy-0.14)  -- (-0.54,0.14);
+  \node[anchor=east, align=right, font=\normalsize, text=Ink] at (-0.70,-1.5*\dy)
+    {\textbf{Logical input}\\[-0.5pt]{\small $|\psi\rangle$ ($L_{\mathrm{in}}$)}};
+
+  \draw[brace] (-0.54,-7*\dy-0.14)  -- (-0.54,-3*\dy-0.27);
+  \node[anchor=east, align=right, font=\normalsize, text=Ink] at (-0.70,-5.5*\dy)
+    {\textbf{$X$-ancilla}\\[-0.5pt]{\small ($A_X^{\mathrm{kp}}$)}};
+
+  \draw[brace] (-0.54,-11*\dy-0.14) -- (-0.54,-7*\dy-0.27);
+  \node[anchor=east, align=right, font=\normalsize, text=Ink] at (-0.70,-9.5*\dy)
+    {\textbf{$Z$-ancilla}\\[-0.5pt]{\small ($A_Z^{\mathrm{pk}}$)}};
+
+  \draw[brace] (-0.54,-15*\dy-0.14) -- (-0.54,-11*\dy-0.27);
+  \node[anchor=east, align=right, font=\normalsize, text=Ink] at (-0.70,-13.5*\dy)
+    {\textbf{Bell ctrl.}\\[-0.5pt]{\small ($P_{12}$)}};
+
+  \draw[brace] (-0.54,-19*\dy-0.14) -- (-0.54,-15*\dy-0.27);
+  \node[anchor=east, align=right, font=\normalsize, text=Ink] at (-0.70,-17.5*\dy)
+    {\textbf{Bell target}\\[-0.5pt]{\small ($Q_{11}$)}};
+
+  \node[anchor=east, align=right, font=\small, text=InkGray] at (-0.70,-19*\dy-0.54)
+    {$Q_{00}$: wires $0$--$15$};
+
+  % ---- Parallel layer brackets (small = 9pt) ----
+  \draw[brace] (0.60,0.36) -- (1.20,0.36);
+  \node[anchor=south, font=\small, align=center, text=InkGray] at (0.90,0.50) {$H^{\otimes 8}$};
+
+  \draw[brace] (1.88,0.36) -- (3.06,0.36);
+  \node[anchor=south, font=\small, align=center, text=Ink] at (2.47,0.50) {L1: $4$ CX};
+
+  \draw[brace] (3.78,0.36) -- (4.96,0.36);
+  \node[anchor=south, font=\small, align=center, text=Crimson] at (4.37,0.50) {L2: $8$ CX};
+
+  \draw[brace] (5.22,0.36) -- (6.40,0.36);
+  \node[anchor=south, font=\small, align=center, text=Crimson] at (5.81,0.50) {L3: $8$ CX};
+
+  \draw[brace] (6.96,0.36) -- (9.34,0.36);
+  \node[anchor=south, font=\small, align=center, text=Navy] at (8.15,0.50) {L4: $8$ CX};
+
+  \draw[brace] (9.60,0.36) -- (11.98,0.36);
+  \node[anchor=south, font=\small, align=center, text=Navy] at (10.79,0.50) {L5: $8$ CX};
+
+  % ---- Stage headers (generous horizontal separation, 10pt bold titles) ----
+  \draw[medl, draw=InkGray] (0.60,1.16) -- (1.20,1.16);
+  \draw[medl, draw=InkGray] (0.60,1.06) -- (0.60,1.16) (1.20,1.06) -- (1.20,1.16);
+  \node[anchor=south, align=center, text=InkGray] at (0.90,1.22)
+    {{\normalsize\textbf{Stage 0}}\\[-0.5pt]{\small $H$ layer}};
+
+  \draw[medl, draw=Ink] (1.88,1.16) -- (3.06,1.16);
+  \draw[medl, draw=Ink] (1.88,1.06) -- (1.88,1.16) (3.06,1.06) -- (3.06,1.16);
+  \node[anchor=south, align=center, text=Ink] at (2.47,1.22)
+    {{\normalsize\textbf{Stage 1}}\\[-0.5pt]{\small Bell pairs}};
+
+  \draw[medl, draw=Crimson] (3.78,1.16) -- (6.40,1.16);
+  \draw[medl, draw=Crimson] (3.78,1.06) -- (3.78,1.16) (6.40,1.06) -- (6.40,1.16);
+  \node[anchor=south, align=center, text=Crimson] at (5.09,1.22)
+    {{\normalsize\textbf{Stage 2a}}\\[-0.5pt]{\small Right shear $\mathcal{R}_2((E_0^{(2)})^*)$}};
+
+  \draw[medl, draw=Navy] (6.96,1.16) -- (11.98,1.16);
+  \draw[medl, draw=Navy] (6.96,1.06) -- (6.96,1.16) (11.98,1.06) -- (11.98,1.16);
+  \node[anchor=south, align=center, text=Navy] at (9.47,1.22)
+    {{\normalsize\textbf{Stage 2b}}\\[-0.5pt]{\small Left shear $\mathcal{L}_1(E_0^{(1)})$}};
+
+  % ---- Right output brace and body-size summary ----
+  \draw[brace] (12.32,0.14) -- (12.32,-19*\dy-0.14);
+  \node[anchor=west, align=left, font=\normalsize, text=Ink] at (12.52,-9.5*\dy)
+    {\textbf{Encoded state}\\[1.5pt]
+     $|\overline{\psi}\rangle \in \mathcal{C}$\\[1.5pt]
+     {\small $16$ checks ($+1$)}\\[0.5pt]
+     {\small $n_{\mathrm{anc}} = 0$ ancillae}};
+
+\end{tikzpicture}
+\end{document}

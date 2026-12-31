@@ -1,0 +1,223 @@
+% =============================================================================
+% appendices/appB_explicit_primes.tex — Appendix B: Theorem B.1 Explicit Primes
+% =============================================================================
+\section{Certified Explicit-Prime Refinement (Theorem~B.1)}
+\label{app:explicit-primes}
+
+This appendix states and proves our quantitative refinement of Theorem~\ref{thm:main-lps} (\textbf{Theorem~B.1}). Optimizing $p_0$ from the initial $10^{14} + 97$ benchmark down to $342{,}000{,}097$ converts Theorem~\ref{thm:main-lps} from an asymptotic ``for sufficiently large $p_0$'' statement into a concrete, explicitly certified, zero-floating-point existence theorem backed by recursive Pratt primality certificates and a fixed-schedule sharpness witness: replacing the asymptotic union bound of Lemma~\ref{lem:lps-seed} with Grassmann rank filtering and exact two-piece $C^1$ concavity yields six explicit Pratt-certified primes verified with zero \texttt{float64} arithmetic via \texttt{certify\_explicit\_primes.py}.
+
+\subsection{Proposition~B.2, Closure Functionals, and \texorpdfstring{\textnormal{(W1)--(W8)} / \textnormal{(J1)--(J19)}}{(W1)-(W8) / (J1)-(J19)}}
+\label{app:exp-P1}
+
+Instantiating Proposition~\ref{prop:lps-clean} on an explicit parameter tuple $(p_0, k_0, \bt,$ $\theta_{\mathrm{EML}}, s_{\mathrm{heavy}},$ $d_{\mathrm{big}, 1}, d_{\mathrm{big}, 2},$ $d_{\mathrm{sm}, c}, d_{\mathrm{sm}, p},$ $g_X, g_{Y, 1}, g_{Y, 2},$ $J_{\max}^{\mathrm{int}}, T_S,$ $\tau_0^{(\mu_2)}, \rho_0^{(\mu_2)}, p_{w, r}^{(\mu_2)},$ $p_{w, c}^{(\mu_2)}, \tau_{\mathrm{tot}}^{(\mu_2)}, \alpha)$ ($1 \le k_0 \le \lfloor \Delta_0/4 \rfloor$, $d_{\mathrm{sm}} := \min(d_{\mathrm{sm}, c}, d_{\mathrm{sm}, p})$, $C_\theta := (1 - \theta_{\mathrm{EML}})^{-2}$, $\beta_{\mathrm{ex}} := \bt + s_{\mathrm{heavy}}$) yields the \emph{Parameterized Local Expansion bound (Proposition~B.2)}, governed by the eight sufficient inequalities \textnormal{(W1)--(W8)}:
+\begin{itemize}
+\item \textbf{(W1)} $\max(2 J_{\max}^{\mathrm{int}},\, J_{\max}^{\mathrm{int}} + T_S - 1) < d_{\mathrm{sm}}$;
+\item \textbf{(W2)} $T_S^2 \ge 8 C_\theta \Delta_0 / s_{\mathrm{heavy}}$;
+\item \textbf{(W3)} $\tau_{\mathrm{tot}}^{(\mu_2)}(g_X^{-1} + g_{Y, \mu_2}^{-1} - 1) \le \tau_0^{(\mu_2)}$ ($\mu_2 \in \{1, 2\}$);
+\item \textbf{(W4)} $\Delta\Lyap_{\min}^{(\mu_2)} := d_{\mathrm{big}, 1} + d_{\mathrm{big}, \mu_2} - 2 \mu_2 \Delta_0 \tau_0^{(\mu_2)}/\rho_0^{(\mu_2)} > 0$;
+\item \textbf{(W5)} $\mathrm{rem}_X^{(\mu_2)} := \frac{d_{\mathrm{big}, 1}}{\Delta_0} - \frac{\tau_0^{(\mu_2)}}{\rho_0^{(\mu_2)}} - \frac{\tau_{\mathrm{tot}}^{(\mu_2)}}{g_{Y, \mu_2}} > 0$, $\mathrm{rem}_Y^{(\mu_2)} := \frac{d_{\mathrm{big}, \mu_2}}{\mu_2\Delta_0} - \frac{\tau_0^{(\mu_2)}}{\rho_0^{(\mu_2)}} - \frac{\tau_{\mathrm{tot}}^{(\mu_2)}}{g_X} > 0$, and with $\gamma_X^{(\mu_2)} := \min(g_X, \mathrm{rem}_X^{(\mu_2)})$, $\gamma_Y^{(\mu_2)} := \min(g_{Y, \mu_2}, \mathrm{rem}_Y^{(\mu_2)})$,
+\begin{align*}
+0 < \alpha \le \theta_{\mathrm{EML}}\min\!\biggl(&\frac{d_{\mathrm{sm}}}{\Delta_0},\, \frac{T_S}{\Delta_0},\, \frac{\min\gamma_X}{\beta_{\mathrm{ex}}}, \\
+&\frac{\min\mu_2\gamma_Y}{\beta_{\mathrm{ex}}},\, \frac{\min\mu_2\tau_{\mathrm{tot}}}{\beta_{\mathrm{ex}}}\biggr);
+\end{align*}
+\item \textbf{(W6)} $\max_{\mu_1, \mu_2 \in \{1, 2\}} \clos^{\mathrm{merged}}(\mu_1, \mu_2) \le 1$, where
+\begin{equation}
+\label{eq:app-clos-merged}
+\begin{aligned}
+\clos^{\mathrm{merged}}(\mu_1, \mu_2) := \frac{\beta_{\mathrm{ex}} C_\theta}{\Delta_0}\Biggl[&\frac{4\mu_1}{(\gamma_X^{(\mu_2)})^2} + \frac{4}{\mu_2 (\gamma_Y^{(\mu_2)})^2} \\
+&+ \frac{16\mu_1(1 + \mu_2^{-1})}{(\tau_{\mathrm{tot}}^{(\mu_2)})^2}\Biggr];
+\end{aligned}
+\end{equation}
+\item \textbf{(W7)} $d_{\mathrm{big}, 2} \ge d_{\mathrm{big}, 1}$ and $\mathrm{rem}_{\mathrm{1D}} := \frac{d_{\mathrm{big}, 1}}{\Delta_0} - \frac{8\alpha C_\theta \Delta_0}{d_{\mathrm{sm}}^2} - \frac{8}{(1 - \theta_{\mathrm{EML}})d_{\mathrm{sm}}} > 0$, setting $\beta_0 := \min(\frac{\mathrm{rem}_{\mathrm{1D}}}{2\alpha},\, \frac{\mathrm{rem}_{\mathrm{1D}}^2 \Delta_0}{32})$ and $\eta := \beta_0^{-1}$;
+\item \textbf{(W8)} $\beta_0 \ge \bt > 1$.
+\end{itemize}
+Because $\max(x, y) < x + y$ for positive $x, y$, the three-term merged closure~\eqref{eq:app-clos-merged} strictly improves the unmerged five-term closure $\clos(\mu_1, \mu_2)$ (which replaces $4\mu_1/(\gamma_X^{(\mu_2)})^2$ with $4\mu_1/g_X^2 + 4\mu_1/(\mathrm{rem}_X^{(\mu_2)})^2$ and $4/(\mu_2(\gamma_Y^{(\mu_2)})^2)$ with $4/(\mu_2 g_{Y,\mu_2}^2) + 4/(\mu_2(\mathrm{rem}_Y^{(\mu_2)})^2)$, splitting $\mathcal{H}_{X/Y}$ from $X'/Y'_{\mathrm{light}, 1}$), and keeping exact Ramanujan $p_0$ in place of $\Delta_0 = p_0 + 1$ (scaling the 1D terms by $p_0/\Delta_0$ and the 2D term by $(p_0/\Delta_0)^2$) sharpens it further to $\clos^{\mathrm{merged}, p_0} < \clos^{\mathrm{merged}} < \clos$. Because $16\mu_1(1 + \mu_2^{-1})$ equals $64$ at shape $(2, 1)$ versus $48, 32, 24$ at $(2, 2), (1, 1), (1, 2)$, shape $(2, 1)$ strictly dominates across every regime.
+
+\subsection{Self-Contained Proof of Proposition~\ref{prop:lps-clean} (Proposition~B.2)}
+\label{app:prop-iv3-proof}
+
+We record the complete derivation of~\textnormal{(W7)} and the merged closure functional~\eqref{eq:app-clos-merged} under~\textnormal{(M1)--(M3)} and~\textnormal{(W1)--(W8)}, adapting the single-cell local-cleaning framework (quotient potential $\Lyap$, heavy-syndrome splitting, product-expansion reconciliation, and 1D/2D EML closure) of Refs.~\cite{PanteleevKalachev2022_good,LeverrierZemor2022,LeverrierZemor2023,DinurHsiehLinVidick2023} uniformly across all four rectangular shapes. Recall the standard 1D EML inversion from Proposition~\ref{prop:lps-mixing}(1): if $e_s(A, B) \ge c \Delta_0 |A|$ and $|B| \le \theta_{\mathrm{EML}} c \ell$, then $\frac{\Delta_0}{\ell}|A||B| \le \theta_{\mathrm{EML}} c \Delta_0 |A|$, so subtracting from~\eqref{eq:eml-1d} (using $\lambda_s \le 2\sqrt{p_0} < 2\sqrt{\Delta_0}$) and squaring yields
+\begin{equation}
+\label{eq:eml-inv}
+|A| \;\le\; \frac{4 \mu_s C_\theta}{\Delta_0 c^2}\, |B|
+\qquad \bigl(C_\theta := (1 - \theta_{\mathrm{EML}})^{-2}\bigr).
+\end{equation}
+
+\emph{Part~(1) (1D expansion and \textnormal{(W7)}):} Let $W \in \calR^{n_p \times n_r}$ satisfy $0 < \vtx{W} \le \alpha\ell$ and consider $S_0 := \supp(M_p^{(1)} W)$ (the case $W M_r^{(2)}$ is identical using $d_{\mathrm{big}, 2} \ge d_{\mathrm{big}, 1}$). Call a nonzero vertex $\mathbf{w} \in \supp(W)$ \emph{light} if its minimal lift weight obeys $1 \le |\Gamma_{\mathbf{w}}|_{\mathrm{col}} < d_{\mathrm{sm}}$ and \emph{heavy} otherwise. By~\textnormal{(M1)}, every light vertex hits $\ge d_{\mathrm{sm}}$ nonzero syndrome ports, and every active port hits $\ge d_{\mathrm{big}, 1}$ checks if non-canceling; restricting to output vertices with $< d_{\mathrm{sm}}/2$ incoming active edges deducts at most $\frac{8\alpha C_\theta \Delta_0}{d_{\mathrm{sm}}^2}$ (from multi-hit cancellations) and $\frac{8}{(1 - \theta_{\mathrm{EML}})d_{\mathrm{sm}}}$ (from boundary loss under~\eqref{eq:eml-inv}, using $\alpha \le \theta_{\mathrm{EML}} d_{\mathrm{sm}}/\Delta_0$ by~\textnormal{(W5)}) from each surviving vertex's normalized check degree $d_{\mathrm{big}, 1}/\Delta_0$. Thus every surviving vertex in $\supp(W)$ accounts for at least $\mathrm{rem}_{\mathrm{1D}} \Delta_0$ ports into $S_0$, where $\mathrm{rem}_{\mathrm{1D}} = \frac{d_{\mathrm{big}, 1}}{\Delta_0} - \frac{8\alpha C_\theta \Delta_0}{d_{\mathrm{sm}}^2} - \frac{8}{(1 - \theta_{\mathrm{EML}})d_{\mathrm{sm}}} > 0$. Applying~\eqref{eq:eml-inv} to the remaining set against $S_0$ yields $\vtx{S_0} \ge \beta_0 \vtx{W}$ with $\beta_0 := \min(\frac{\mathrm{rem}_{\mathrm{1D}}}{2\alpha},\, \frac{\mathrm{rem}_{\mathrm{1D}}^2 \Delta_0}{32})$ and $\eta := \beta_0^{-1}$, proving~\textnormal{(W7)}.
+
+\emph{Part~(2) (2D contraction and \eqref{eq:app-clos-merged}):} Let $(X', Y') = (X + Z M_r^{(2)}, Y + M_p^{(1)} Z)$ be a maximal strictly $\Lyap$-decreasing local minimum starting from $\vtx{X} + \vtx{Y} \le T_0 = (\alpha/k_0)\ell$. Since $\Lyap(X, Y) \le k_0(\vtx{X} + \vtx{Y}) \le \alpha\ell$ and each flip drops $\Lyap$ by at least $1$, descent halts in $\le \lfloor \alpha\ell \rfloor$ flips with $\vtx{Z} \le \alpha\ell$. Applying Part~(1) to $M_p^{(1)} Z = Y + Y'$ and $Z M_r^{(2)} = X + X'$ and adding yields $2\beta_0 \vtx{Z} \le \vtx{X} + \vtx{Y} + \vtx{X'} + \vtx{Y'}$, i.e., the halved spillover bound~\eqref{eq:lps-2d-out}.
+
+Suppose for contradiction that $\vtx{X'} + \vtx{Y'} > 0$ and $\vtx{S_{\mathrm{syn}}} < \bt(\vtx{X'} + \vtx{Y'})$, where $S_{\mathrm{syn}} := \supp(M_p^{(1)} X' + Y' M_r^{(2)})$. Define the heavy syndrome sets
+\begin{align*}
+S_{\mathrm{heavy}, X} &:= \{s : \deg_{X'}(s) \ge T_S\}, \\
+S_{\mathrm{heavy}, Y} &:= \{s : \deg_{Y'}(s) \ge T_S\},
+\end{align*}
+and set $S_{\mathrm{ex}} := S_{\mathrm{syn}} \cup S_{\mathrm{heavy}, X} \cup S_{\mathrm{heavy}, Y}$. Because $\alpha \le \theta_{\mathrm{EML}} T_S/\Delta_0$ by~\textnormal{(W5)}, applying~\eqref{eq:eml-inv} (with $\mu_1, \mu_2 \le 2$) and~\textnormal{(W2)} ($T_S^2 \ge 8 C_\theta \Delta_0 / s_{\mathrm{heavy}}$) gives $|S_{\mathrm{heavy}, X}| \le s_{\mathrm{heavy}} \vtx{X'}$ and $|S_{\mathrm{heavy}, Y}| \le s_{\mathrm{heavy}} \vtx{Y'}$, hence
+\begin{align*}
+|S_{\mathrm{ex}}| &\le (\bt + s_{\mathrm{heavy}})\bigl(\vtx{X'} + \vtx{Y'}\bigr) \\
+&= \beta_{\mathrm{ex}}\bigl(\vtx{X'} + \vtx{Y'}\bigr) \;\le\; \beta_{\mathrm{ex}} \alpha\ell.
+\end{align*}
+Using the minimal port lift $\pi(\Gamma, \Lambda) = (X', Y')$, place each active vertex in $\supp(X') \subseteq \mathcal{W}_{00}$ (resp.\ $\supp(Y') \subseteq \mathcal{W}_{11}$) into the \emph{heavy} set $\mathcal{H}_X$ (resp.\ $\mathcal{H}_Y$) if it sends $\ge g_X \Delta_0$ (resp.\ $\ge g_{Y, \mu_2} \mu_2 \Delta_0$) active ports into $S_{\mathrm{ex}}$, and into $X'_{\mathrm{light}}$ (resp.\ $Y'_{\mathrm{light}}$) otherwise. Next, let $W_{\mathrm{bad}} \subseteq \mathcal{W}_{01}$ consist of all flip vertices $\mathbf{z}$ having at least $\tau_{\mathrm{tot}}^{(\mu_2)} \mu_2 \Delta_0^2$ incident $2$-cells terminating in $S_{\mathrm{ex}}$ (counting multiplicities along $A_{\mathrm{diag}} : \mathcal{W}_{01} \to \mathcal{W}_{10}$). On every \emph{good} flip vertex $\mathbf{z} \notin W_{\mathrm{bad}}$, let $C_{\mathbf{z}}$ and $R_{\mathbf{z}}$ be its local column and row port views contributed by $X'_{\mathrm{light}}$ and $Y'_{\mathrm{light}}$; inclusion--exclusion against the $S_{\mathrm{ex}}$-ports and~\textnormal{(W3)} yield
+\begin{align*}
+|C_{\mathbf{z}} + R_{\mathbf{z}}|
+&\le \bigl(g_X^{-1} + g_{Y, \mu_2}^{-1} - 1\bigr)\,\tau_{\mathrm{tot}}^{(\mu_2)} \mu_2 \Delta_0^2 \\
+&\le \tau_0^{(\mu_2)} \mu_2 \Delta_0^2 \;=\; M_{\mathrm{cap}}^{(\mu_2)}.
+\end{align*}
+Low-rate PE~\textnormal{(M3)} then splits $C_{\mathbf{z}} + R_{\mathbf{z}} = D^{(1)} + D^{(2)}$ with $|D^{(1)}|_{\mathrm{col}}/(\mu_2 \Delta_0) + |D^{(2)}|_{\mathrm{row}}/\Delta_0 \le \tau_0^{(\mu_2)}/\rho_0^{(\mu_2)}$. If the reconciled local codeword were nonzero,~\textnormal{(W4)} ($\Delta\Lyap_{\min}^{(\mu_2)} = d_{\mathrm{big}, 1} + d_{\mathrm{big}, \mu_2} - 2\mu_2\Delta_0\tau_0^{(\mu_2)}/\rho_0^{(\mu_2)} > 0$) guarantees that flipping $\mathbf{z}$ would strictly decrease $\Lyap$, contradicting local minimality! Thus, on every good $\mathbf{z}$, at most $\frac{\tau_0^{(\mu_2)}}{\rho_0^{(\mu_2)}}\Delta_0$ active ports of any $X'_{\mathrm{light}}$ vertex (and $\frac{\tau_0^{(\mu_2)}}{\rho_0^{(\mu_2)}}\mu_2\Delta_0$ of any $Y'_{\mathrm{light}}$ vertex) cancel through $Y'_{\mathrm{light}}$ (resp.\ $X'_{\mathrm{light}}$).
+
+Partition $X'_{\mathrm{light}} = X'_{\mathrm{light}, 1} \sqcup X'_{\mathrm{light}, 2}$ by placing $\mathbf{x}$ in $X'_{\mathrm{light}, 1}$ if it sends $< \frac{\tau_{\mathrm{tot}}^{(\mu_2)}}{g_{Y, \mu_2}}\Delta_0$ active ports to $W_{\mathrm{bad}}$ (and in $X'_{\mathrm{light}, 2}$ otherwise), and symmetrically partition $Y'_{\mathrm{light}} = Y'_{\mathrm{light}, 1} \sqcup Y'_{\mathrm{light}, 2}$ at threshold $\frac{\tau_{\mathrm{tot}}^{(\mu_2)}}{g_X}\mu_2\Delta_0$. Every $\mathbf{x} \in X'_{\mathrm{light}, 1}$ has at least $d_{\mathrm{big}, 1}$ active ports by~\textnormal{(M1)}, of which at most $(\frac{\tau_0^{(\mu_2)}}{\rho_0^{(\mu_2)}} + \frac{\tau_{\mathrm{tot}}^{(\mu_2)}}{g_{Y, \mu_2}})\Delta_0$ miss $S_{\mathrm{ex}}$; hence $\mathbf{x}$ hits $\ge \mathrm{rem}_X^{(\mu_2)} \Delta_0$ vertices of $S_{\mathrm{ex}}$ (and every $\mathbf{y} \in Y'_{\mathrm{light}, 1}$ hits $\ge \mathrm{rem}_Y^{(\mu_2)} \mu_2 \Delta_0$ vertices of $S_{\mathrm{ex}}$). Setting $B_X := \mathcal{H}_X \sqcup X'_{\mathrm{light}, 1}$, $B_Y := \mathcal{H}_Y \sqcup Y'_{\mathrm{light}, 1}$, $\gamma_X^{(\mu_2)} := \min(g_X, \mathrm{rem}_X^{(\mu_2)})$, and $\gamma_Y^{(\mu_2)} := \min(g_{Y, \mu_2}, \mathrm{rem}_Y^{(\mu_2)})$, the three EML bounds of Proposition~\ref{prop:lps-mixing} yield (using~\textnormal{(W5)} to absorb all three mean-field terms into $\theta_{\mathrm{EML}}$):
+\begin{enumerate}
+\item \emph{$(B_X, S_{\mathrm{ex}})$ via 1D multi-fiber EML~\eqref{eq:eml-1d-multi}} (fiber count $\mu_1$, threshold $\gamma_X^{(\mu_2)}\Delta_0$):
+\[
+|B_X| \;\le\; \frac{4\mu_1 (p_0/\Delta_0) C_\theta}{\Delta_0 (\gamma_X^{(\mu_2)})^2}\, |S_{\mathrm{ex}}|.
+\]
+\item \emph{$(B_Y, S_{\mathrm{ex}})$ via 1D single-fiber EML~\eqref{eq:eml-1d}} (fiber count $\mu_2$, threshold $\mu_2 \gamma_Y^{(\mu_2)}\Delta_0$):
+\begin{align*}
+|B_Y| &\le \frac{4\mu_2 (p_0/\Delta_0) C_\theta}{\Delta_0 (\mu_2 \gamma_Y^{(\mu_2)})^2}\, |S_{\mathrm{ex}}| \\
+&= \frac{4 (p_0/\Delta_0) C_\theta}{\Delta_0 \mu_2 (\gamma_Y^{(\mu_2)})^2}\, |S_{\mathrm{ex}}|.
+\end{align*}
+\item \emph{$(W_{\mathrm{bad}}, S_{\mathrm{ex}})$ via 2D diagonal EML~\eqref{eq:eml-2d}} ($\lambda_1 \lambda_2 \le 4 p_0$, threshold $\tau_{\mathrm{tot}}^{(\mu_2)} \mu_2 \Delta_0^2$):
+\begin{align*}
+|W_{\mathrm{bad}}| &\le \frac{16\mu_1\mu_2 (p_0/\Delta_0)^2 C_\theta}{\mu_2^2 (\tau_{\mathrm{tot}}^{(\mu_2)})^2 \Delta_0^2}\, |S_{\mathrm{ex}}| \\
+&= \frac{16\mu_1 (p_0/\Delta_0)^2 C_\theta}{\mu_2 (\tau_{\mathrm{tot}}^{(\mu_2)})^2 \Delta_0^2}\, |S_{\mathrm{ex}}|.
+\end{align*}
+Because every vertex of $X'_{\mathrm{light}, 2} \sqcup Y'_{\mathrm{light}, 2}$ is adjacent to at least one $\mathbf{z} \in W_{\mathrm{bad}}$, and each $\mathbf{z}$ has at most $\Delta_0$ neighbors in $Y'_{\mathrm{light}, 2}$ and $\mu_2\Delta_0$ neighbors in $X'_{\mathrm{light}, 2}$ (total $(\mu_2 + 1)\Delta_0$), multiplying gives
+\begin{align*}
+|X'_{\mathrm{light}, 2}| + |Y'_{\mathrm{light}, 2}|
+&\le (\mu_2 + 1)\Delta_0 |W_{\mathrm{bad}}| \\
+&\le \frac{16\mu_1 (1 + \mu_2^{-1})(p_0/\Delta_0)^2 C_\theta}{\Delta_0 (\tau_{\mathrm{tot}}^{(\mu_2)})^2}\, |S_{\mathrm{ex}}|.
+\end{align*}
+\end{enumerate}
+Summing all three bounds and substituting $|S_{\mathrm{ex}}| \le \beta_{\mathrm{ex}}(\vtx{X'} + \vtx{Y'})$ and $p_0 < \Delta_0$ yields
+\begin{align*}
+&\vtx{X'} + \vtx{Y'} \\
+&\quad \le \clos^{\mathrm{merged}, p_0}(\mu_1, \mu_2)\bigl(\vtx{X'} + \vtx{Y'}\bigr) \\
+&\quad < \clos^{\mathrm{merged}}(\mu_1, \mu_2)\bigl(\vtx{X'} + \vtx{Y'}\bigr) \\
+&\quad \le \vtx{X'} + \vtx{Y'}
+\end{align*}
+by~\textnormal{(W6)}, a contradiction. Hence $\vtx{S_{\mathrm{syn}}} \ge \bt(\vtx{X'} + \vtx{Y'})$.
+
+Table~\ref{tab:J1-J19} maps the nineteen explicit certification inequalities \textnormal{(J1)--(J19)} checked by \texttt{certify\_explicit\_primes.py} directly onto \textnormal{(W1)--(W8)} and Lemmas~B.5--B.6.
+
+\begin{table*}[t]
+\centering
+\caption{Complete \textnormal{(J1)--(J19)} certification map linking every explicit-prime check to \textnormal{(W1)--(W8)}, Lemmas~B.5--B.6, and global contraction.}
+\label{tab:J1-J19}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lp{0.42\textwidth}p{0.24\textwidth}p{0.21\textwidth}@{}}
+\toprule
+\textbf{ID} & \raggedright\textbf{Weakest Sufficient Form} & \raggedright\textbf{Consuming Proof Step} & \raggedright\textbf{Note} \tabularnewline
+\midrule
+\textnormal{(J1)} & \raggedright$\max(2J_{\max}^{\mathrm{int}},\, J_{\max}^{\mathrm{int}} + T_S - 1) < d_{\mathrm{sm}}$; $I_{\max} < d_{\mathrm{big},1}$; $J_{\max, 10} < d_{\mathrm{big}, \mu_2}$ & \raggedright\textnormal{(W1)}: unique $Z_{\mathbf{s}}$, light lifts, Lem.~B.6 bijection & \raggedright Strict $<$; uniform $d_{\mathrm{sm}}$. \tabularnewline
+\textnormal{(J2)} & \raggedright$T_S \in \Z_{\ge 2}$ with $T_S^2 \ge 8 C_\theta \Delta_0 / s_{\mathrm{heavy}}$ & \raggedright\textnormal{(W2)}: $|S_{\mathrm{heavy}, X/Y}| \le s_{\mathrm{heavy}}\vtx{\cdot}$ & \raggedright Exact integer ceiling. \tabularnewline
+\textnormal{(J3)} & \raggedright$\alpha \le \theta_{\mathrm{EML}}\min\bigl(\frac{d_{\mathrm{sm}}}{\Delta_0},\, \frac{T_S}{\Delta_0},\, \frac{\min\gamma_X}{\beta_{\mathrm{ex}}},\, \frac{\min \mu_2\gamma_Y}{\beta_{\mathrm{ex}}},\, \frac{\min\mu_2\tau_{\mathrm{tot}}}{\beta_{\mathrm{ex}}}\bigr)$ & \raggedright\textnormal{(W5)}: all $5$ EML mean-field caps & \raggedright Exact rational \texttt{Fraction}. \tabularnewline
+\textnormal{(J4)} & \raggedright Grassmann: $t_{\mathrm{heavy}}^{\mathrm{int}} < d_1$, $T_S - 1 < d_2$, $r_{c,9}, r_{r,9}, r_{A,c}, r_{A,r} \ge 1$ & \raggedright Lem.~B.3 inside Lemmas~B.5, B.6(2) & \raggedright Grassmann regimes only. \tabularnewline
+\textnormal{(J5)} & \raggedright Secant-minus-tangent \& Case-2 exponents certify $P_{\mathrm{fail}} < 1$ & \raggedright Lemmas~B.5, B.6 existence & \raggedright Min $3{,}419$ bits across all $6$. \tabularnewline
+\textnormal{(J6)} & \raggedright$\tau_{\mathrm{tot}}^{(\mu_2)}(g_X^{-1} + g_{Y,\mu_2}^{-1} - 1) \le \tau_0^{(\mu_2)}$ & \raggedright\textnormal{(W3)}: $|C_{\mathbf{z}} + R_{\mathbf{z}}| \le M_{\mathrm{cap}}^{(\mu_2)}$ & \raggedright Exact by integrality. \tabularnewline
+\textnormal{(J7)} & \raggedright$\Delta\Lyap_{\min}^{(\mu_2)} > 0$ (checked $> 0.25\Delta_0$ across all $6$) & \raggedright\textnormal{(W4)}: strict Lyapunov drop & \raggedright Min literal $0.291285\Delta_0$. \tabularnewline
+\textnormal{(J8)} & \raggedright$\mathrm{rem}_X^{(\mu_2)} > 0$ and $\mathrm{rem}_Y^{(\mu_2)} > 0$ ($\mu_2 \in \{1, 2\}$) & \raggedright\textnormal{(W5)}: light-$1$ confinement & \raggedright Cross-coupled $g_X, g_{Y,\mu_2}$. \tabularnewline
+\textnormal{(J9)} & \raggedright$\max_{\mu_1, \mu_2} \clos^{\mathrm{merged}}(\mu_1, \mu_2) \le 1$ & \raggedright\textnormal{(W6)}: final contradiction & \raggedright Non-strict $\le 1$ suffices. \tabularnewline
+\textnormal{(J10)} & \raggedright$\mathrm{rem}_{\mathrm{1D}} > 0$ (checked $> 0.10$) & \raggedright\textnormal{(W7)}: 1D expansion $\beta_0$ & \raggedright Pairs with \textnormal{(J14)}. \tabularnewline
+\textnormal{(J11)} & \raggedright$\beta_0 \ge \bt > 1$ (under Prop.~\ref{prop:lps-global} $\Psi_{\bt}$) & \raggedright\textnormal{(W8)}: global contraction & \raggedright Optimal under $\Psi_{\bt}$. \tabularnewline
+\textnormal{(J12)} & \raggedright$\Delta\Lyap_{\min} > 10$ & \raggedright Subsumed by \textnormal{(J7)} & \raggedright Redundant for $\Delta_0 \ge 41$. \tabularnewline
+\textnormal{(J13)} & \raggedright$P_{\mathrm{fail}} < 1$ (certified $\log_2 P_{\mathrm{fail}} \le -3{,}419.44$) & \raggedright Seed union bound (42-t.\ $\ge$ 31-t.) & \raggedright Strict safety margin. \tabularnewline
+\textnormal{(J14)} & \raggedright$d_{\mathrm{big}, 2} \ge d_{\mathrm{big}, 1}$ & \raggedright\textnormal{(W7)}: $Z M_r^{(2)}$ at $\mu_2 = 2$ & \raggedright Indispensable ($> 2.2 d_{\mathrm{big}, 1}$). \tabularnewline
+\textnormal{(J15)} & \raggedright Binomial-tail cutoffs $\le n_{\mathrm{trial}}/2$; $2 k_0 \le \Delta_0/2$; $r_{1,\min}', r_{2,\min}' \ge 1$ & \raggedright Chernoff tails \& Lem.~B.6(2) & \raggedright Ensures $L(r)$ concavity. \tabularnewline
+\textnormal{(J16)} & \raggedright Uniform $d_{\mathrm{sm}} \ge 2$, $J_{\max}^{\mathrm{int}} = \lfloor j_{\mathrm{frac}} d_{\mathrm{sm}} \rfloor$, $d_{\mathrm{big}, 1} \ge \lfloor \delta_{\min}\Delta_0 \rfloor$ & \raggedright Properness \& \textnormal{(J1)} alignment & \raggedright Rules out zero columns. \tabularnewline
+\textnormal{(J17)} & \raggedright No-Grassmann Case~0: $(r_{\min}-1)t_{\mathrm{heavy}}^{\mathrm{int}} < d_1$, $(r_{\min}-1)(T_S - 1) < d_2$ & \raggedright Lem.~B.5 Case~0 (\texttt{Qual-Beta2}) & \raggedright Case~0 threshold for \texttt{Qual-Beta2}. \tabularnewline
+\textnormal{(J18)} & \raggedright Post-union $-\log_2(2k_0 - 15)$ (over $16 \le r \le 2k_0$) in Lem.~B.6(1); all 42 terms; both $\mu_2$ & \raggedright Lem.~B.5, B.6(1), \textnormal{(J13)} & \raggedright Exact union-bound accounting. \tabularnewline
+\textnormal{(J19)} & \raggedright Pratt-certified primes $p_0 \equiv 1\,(16)$, $q \equiv 1\,(4p_0)$; $\bt > 1$ & \raggedright Prop.~\ref{prop:lps-mixing}, Lem.~\ref{lem:lean-L1} & \raggedright Exact integer $k_0$, simple $\PSL_2$. \tabularnewline
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{flushleft}
+{\footnotesize \emph{Symbol key for Table~\ref{tab:J1-J19}:} $I_{\max} = \lfloor p_{w, r}^{(\mu_2)} n_y \rfloor$ and $J_{\max, 10} = \lfloor p_{w, c}^{(\mu_2)} m_c \rfloor$ are the heavy-row/column caps in~\textnormal{(M3)}; $r_{c, 9}, r_{r, 9}$ and $r_{A, c}, r_{A, r}$ are the Grassmann rank bounds~\eqref{eq:grassmann} for Lemmas~B.5 and~B.6, respectively; $Z_{\mathbf{s}}$ is a single-port minimal lift; $M_{\mathrm{cap}}^{(\mu_2)} = \tau_0^{(\mu_2)} \mu_2 \Delta_0^2$ caps $|C_{\mathbf{z}} + R_{\mathbf{z}}|$ on good flip vertices; $n_{\mathrm{trial}}$ is the binomial trial count (distinct from blocklength $N$); $\delta_{\min}$ is the lower fraction bound $d_{\mathrm{big}, 1}/\Delta_0$; and the $42$-term union bound decomposes as $18$ GV $+ 20$ Lem.~B.5 $+ 4$ Lem.~B.6.}
+\end{flushleft}
+\end{table*}
+
+\subsection{Grassmann Rank Filtering and Lemmas~B.5--B.6}
+\label{app:exp-lemmas}
+
+For any integers $r \ge 1$ and $[\kappa_{\min}, \kappa_{\max}] \subseteq [0, r]$, the strictly convex quadratic $E(\kappa; r_1', r_2') = (\kappa - \kappa^*)^2 + r r_2' - (\kappa^*)^2$ ($\kappa^*(r) = \frac{r + r_2' - r_1'}{2}$) attains its unique real minimum at $\mathrm{clamp}(\kappa^*(r), \kappa_{\min}, \kappa_{\max})$ (\emph{Lemma~B.4}). When $M' \in \Ftwo^{n' \times m'}$ has rank $r \ge 1$, $\colwt{M'} \le w_c < d_1$, $\rowwt{M'} \le w_r < d_2$, $\im(M' P_2^T) \subseteq \mathcal{C}_1'$, and $\kappa = \rk(M' P_2^T)$, picking $r - \kappa + 1$ independent columns (resp.\ $\kappa + 1$ rows) produces a nonzero vector in $\mathcal{C}_1'$ (resp.\ $\ker P_2$), forcing (\emph{Endpoint-Safe Grassmann Rank Filtering, Lemma~B.3})
+\begin{equation}
+\label{eq:grassmann}
+\begin{aligned}
+\kappa &\ge r_r := \lceil d_2/w_r \rceil - 1 \ge 1, \\
+r - \kappa &\ge r_c := \lceil d_1/w_c \rceil - 1 \ge 1,
+\end{aligned}
+\end{equation}
+and hence $r \ge r_{\min} := r_r + r_c \ge 2$. Setting synchronized GV thresholds at margin $\delta = 10^{-5}$ ($d_{\mathrm{big}, m} := \lfloor m\Delta_0 h_2^{-1}(1 - \frac{k_0}{m\Delta_0} - \frac{\delta}{m}) \rfloor$, $d_{\mathrm{sm}, c} := \lfloor \Delta_0 h_2^{-1}(\frac{k_0}{\Delta_0} - \delta) \rfloor$, $d_{\mathrm{sm}, p} := \lfloor 2\Delta_0 h_2^{-1}(\frac{k_0}{2\Delta_0} - \frac{\delta}{2}) \rfloor$), we obtain the two explicit constituent bounds:
+
+\begin{itemize}
+\item \textbf{Lemma~B.5 (Direct Punctured Mixed-Rate PE):} Stripping heavy columns ($> t_{\mathrm{heavy}}^{\mathrm{int}} := \lfloor n_y(T_S - 1)/(J_{\max}^{\mathrm{int}} + 1) \rfloor$) leaves $|J_h| \le J_{\max}^{\mathrm{int}}$ and $M' = R_{\mathrm{loc}}|_{G' \times J'}$. On $\mathcal{E}_{\mathrm{GV}}$, $M' \equiv 0$ immediately reconstructs unique $\widetilde{\Gamma}$ with $|\widetilde{\Gamma}|_{\mathrm{col}} \le J_{\max}^{\mathrm{int}}$. For $M' \neq 0$, Case~0 forces $r \ge r_{\min}$ (via~\eqref{eq:grassmann} in Grassmann mode, or Lemma~\ref{lem:app-zero-mat} at $r_{\min} = 200$ for \texttt{Qual-Beta2}); Case~1 ($r_{\min} \le r \le r_{\mathrm{thr}} := r_{1, \min}' - r_{2, \min}'$) obeys $E \ge r_{r, 9} r_{1, \min}' + (r - r_{r, 9})(r_{2, \min}' - r_{r, 9})$; and Case~2 ($r > r_{\mathrm{thr}}$) holds \emph{unconditionally} by invoking the Model~(I) bound $\kappa \le r_2'$ from Lemma~\ref{lem:app-uncond-rank} (so $r_2' - \kappa \ge 0$ in both branches, and noting $r_1' \ge r_{1, \min}' \ge r_{2, \min}'$ since $r_{\mathrm{thr}} \ge 0$): if $\kappa \ge r_{\mathrm{thr}}$ (which is vacuous whenever $r_{\mathrm{thr}} > r_2'$, as holds across all six certified regimes), then $(r - \kappa)(r_2' - \kappa) \ge 0$ yields $E \ge \kappa r_1' \ge r_{\mathrm{thr}} r_{2, \min}'$; whereas if $\kappa < r_{\mathrm{thr}}$, then $r > r_{\mathrm{thr}} > \kappa$ and $r_2' - \kappa \ge 0$ allow lowering $r \to r_{\mathrm{thr}}$, giving $E \ge \kappa r_1' + (r_{\mathrm{thr}} - \kappa)(r_2' - \kappa) \ge \kappa r_{1, \min}' + (r_{\mathrm{thr}} - \kappa)(r_{2, \min}' - \kappa) = \kappa^2 + r_{\mathrm{thr}} r_{2, \min}' \ge r_{\mathrm{thr}} r_{2, \min}'$ (replacing $(r_1', r_2') \to (r_{1, \min}', r_{2, \min}')$ monotonically lowers $E$ because $\kappa \ge 0$ and $r_{\mathrm{thr}} - \kappa > 0$).
+\item \textbf{Lemma~B.6 (Low-Rate PE with Exact Two-Piece $C^1$ Concavity):} Under~\eqref{eq:grassmann} on $[r_{\min}, 2k_0]$, the clamp thresholds $T_1 := r_{1, \min}' - r_{2, \min}' + 2 r_{A, r}$ and $T_2 := r_{2, \min}' - r_{1, \min}' + 2 r_{A, c}$ obey the exact \emph{two-piece identity} $T_1 + T_2 = 2 r_{\min}$, so at most one threshold exceeds $r_{\min}$! Therefore $E_{\min}(r) := \min_{\kappa \in [r_{A, r}, r - r_{A, c}]} E(\kappa)$ is globally $C^1$ and concave ($E_{\min}'' \in \{0, -1/2\}$) with at most two smooth pieces, while the Schur-complement $\log_2$-candidate-count upper bound $L(r)$ is $C^1$ strictly concave ($2 k_0 \le \Delta_0/2$), validating continuous secant-minus-tangent certification on every scalar rank mesh subinterval $[r_-, r_+]$:
+\begin{widetext}
+\begin{equation}
+\min_{r \in [r_-, r_+]}(E_{\min} - L)(r) \;\ge\; \min\bigl(E_{\min}(r_-) - L(r_-),\; E_{\min}(r_+) - L(r_-) - L'(r_-)(r_+ - r_-)\bigr).
+\end{equation}
+\end{widetext}
+\end{itemize}
+
+\subsection{Dual-Backend Certified Primes and Sharpness Witness}
+\label{app:exp-table}
+
+Table~\ref{tab:lps-regimes} presents the complete outward-rounded certification across all six explicit primes of \textbf{Theorem~B.1} and the fixed-schedule sharpness witness $p_{\mathrm{low}} = 335{,}000{,}033$. Every bound is verified independently by two zero-\texttt{float64} arithmetic backends---exact rational interval arithmetic (\texttt{ExactRatIV}) and $100$-digit \texttt{mpmath.iv}---combined with recursive Pratt primality certificates~\cite{Pratt1975} in \texttt{certify\_explicit\_primes.py} (generating \texttt{explicit\_prime\_certificates.json}, LF SHA-256 \texttt{26ab2d975f1f72e23bf0cc0f3aa55ca8\allowbreak 46379022c82bd05e099aaf8106375b69}).
+
+The parameter tuples
+$(s_{\mathrm{heavy}},$ $\theta_{\mathrm{EML}},$ $g_X,$ $g_{Y, 2};$ $\tau_0^{(1)},$ $p_w^{(1)},$ $\tau_0^{(2)},$ $p_{w, r}^{(2)},$ $p_{w, c}^{(2)})$
+(with $g_{Y, 1} = g_X$, $J_{\max}^{\mathrm{int}} = \lfloor j_{\mathrm{frac}} d_{\mathrm{sm}} \rfloor$ using $j_{\mathrm{frac}} = 0.497$ on Grassmann regimes, and $\rho_0^{(\mu_2)}, \tau_{\mathrm{tot}}^{(\mu_2)}$ derived as the sharpest admissible exact rationals satisfying~\textnormal{(M3)} and~\textnormal{(W3)}) are:
+\begin{itemize}
+\item \texttt{Qual-Beta2}: $(1, \frac{1}{2}, \frac{1}{5}, \frac{1}{5};$ $5{\times}10^{-4},$ $0.02,$ $5{\times}10^{-4},$ $0.02,$ $0.02)$, Pratt generator $g = 3$;
+\item \texttt{Clean-Beta2} / \texttt{Tight-A} / \texttt{Tight-B}: $(s_{\mathrm{heavy}} \in \{64, 35, 64\},$ $5{\times}10^{-4},$ $g_X \in \{0.350, 0.351, 0.350\},$ $0.391;$ $0.00828,$ $0.036,$ $0.00965,$ $0.046,$ $0.028)$, $g \in \{3, 3, 6\}$;
+\item \texttt{Tight-C} / \texttt{Tight-D}: $(s_{\mathrm{heavy}} \in \{1.45, 1.65\},$ $5{\times}10^{-4},$ $0.240,$ $0.305;$ $0.00522,$ $0.0415,$ $0.00642,$ $0.041,$ $0.023)$, $g \in \{13, 5\}$.
+\end{itemize}
+Note that $p_{\mathrm{low}} = 335{,}000{,}033$ strictly fails~\textnormal{(J9)} ($\clos^{\mathrm{merged}} \ge 1.009747 > 1$) \emph{for the fixed \texttt{Tight-D} parameter schedule} ($\bt = 1.02, s_{\mathrm{heavy}} = 1.65$); it certifies sharpness of that fixed tuple rather than an absolute lower bound over all parameter choices (re-tuning $(\bt, s_{\mathrm{heavy}})$ slightly lower allows $p_{\mathrm{low}}$ to close).
+
+\begin{table*}[t]
+\centering
+\caption{Zero-\texttt{float64} dual-backend certification table for all six explicit Pratt-certified primes of Theorem~B.1 plus the fixed-\texttt{Tight-D}-schedule sharpness witness $p_{\mathrm{low}}$, split into two sub-panels. All values are outward-rounded in the mathematically safe direction. Both the 42-term (6-matrix) union bound shown and the strictly smaller 31-term (2-matrix) bound hold unconditionally.}
+\label{tab:lps-regimes}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{7.0pt}
+\textbf{(A) Prime, local rate, contraction closure, and 1D expansion}
+\smallskip
+
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Regime} & \textbf{Prime $p_0$} & $\frac{k_0}{p_0 - 1}$ & $\bt$ & \textbf{$(2, 1)\,\clos^{\mathrm{merged}}$} & $\beta_0$ \textbf{LB} \\
+\midrule
+\texttt{Qual-Beta2} & $10^{14} + 97$ & $1/16$ & $2$ & $\le 0.003072001$ & $\ge 618{,}718.42$ \\
+\texttt{Clean-Beta2} & $3{,}000{,}000{,}209$ & $1/16$ & $2$ & $\le 0.457804787$ & $\ge 11{,}740{,}722.97$ \\
+\texttt{Tight-A} & $2{,}800{,}000{,}193$ & $1/16$ & $100$ & $\le 0.996388454$ & $\ge 10{,}958{,}006.25$ \\
+\texttt{Tight-B} & $1{,}420{,}000{,}721$ & $1/16$ & $2$ & $\le 0.967192787$ & $\ge 5{,}557{,}263.46$ \\
+\texttt{Tight-C} & $438{,}000{,}049$ & $3/16$ & $2$ & $\le 0.997909488$ & $\ge 860{,}714.17$ \\
+\texttt{Tight-D} & $342{,}000{,}097$ & $3/16$ & $1.02$ & $\le 0.989079608$ & $\ge 672{,}063.46$ \\
+\midrule
+\texttt{p\_low} (FAIL$^\ddagger$) & $335{,}000{,}033$ & $3/16$ & $1.02$ & $\ge 1.009747129$ & --- \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\textbf{(B) Pre-cleaning factor, failure exponent, and threshold prime}
+\smallskip
+
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Regime} & $\Cpre^{\mathrm{half}}$ \textbf{UB} & \textbf{42-t.\ $\log_2 P_{\mathrm{fail}}$} & \textbf{Min $q{\equiv}5\,(8)$, $d_{\mathrm{raw}}/\mathfrak{w}_X{\ge}2$} \\
+\midrule
+\texttt{Qual-Beta2} & $\le 1.00000081$ & $\le -2.32755{\times}10^{11}$ & $51{,}600{,}000{,}000{,}050{,}053$ \\
+\texttt{Clean-Beta2} & $\le 1.00000005$ & $\le -29{,}998.4504$ & $900{,}000{,}062{,}701$ \\
+\texttt{Tight-A} & $\le 1.00000005$ & $\le -27{,}998.7442$ & $728{,}000{,}050{,}181^\dagger$ \\
+\texttt{Tight-B} & $\le 1.00000009$ & $\le -14{,}198.6238$ & $323{,}760{,}164{,}389$ \\
+\texttt{Tight-C} & $\le 1.00000059$ & $\le -4{,}379.7007$ & $106{,}872{,}011{,}957$ \\
+\texttt{Tight-D} & $\le 1.00003720$ & $\le -3{,}419.4441$ & $201{,}096{,}057{,}037$ \\
+\midrule
+\texttt{p\_low} (FAIL$^\ddagger$) & --- & --- & \textbf{FAIL} ($\bt^{\max,\mathrm{merged}} \le 0.994227$) \\
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{flushleft}
+{\footnotesize ${}^\dagger$On \texttt{Tight-A}, minimal progression prime is $q_0 = 201{,}600{,}013{,}897 \equiv 1 \pmod 8$; $q_0^{(5)} = 728{,}000{,}050{,}181 \equiv 5 \pmod 8$ enables closed-form square roots and crosses $d_{\mathrm{raw}}/\mathfrak{w}_X \ge 2$. ${}^\ddagger$Sharpness witness strictly for the fixed \texttt{Tight-D} parameter tuple.}
+\end{flushleft}
+\end{table*}

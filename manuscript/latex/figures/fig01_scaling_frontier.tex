@@ -1,0 +1,70 @@
+% Fig. 1: Normalized asymptotic distance scaling frontier (single-column, restrained palette)
+\documentclass[border=5pt]{standalone}
+\input{styles.tex}
+\usepgfplotslibrary{fillbetween}
+\begin{document}
+\begin{tikzpicture}[pub]
+  \begin{loglogaxis}[
+    pubaxis,
+    width=7.25cm,
+    height=5.65cm,
+    scale only axis,
+    xlabel={Blocklength $n$},
+    ylabel={Normalized distance scaling $f(n)$},
+    xlabel shift=-1pt,
+    ylabel shift=-2pt,
+    xmin=1e3, xmax=1e12,
+    ymin=1e1, ymax=1e14,
+    xtick={1e3, 1e6, 1e9, 1e12},
+    ytick={1e1, 1e4, 1e7, 1e10, 1e13},
+    minor tick num=0,
+    grid=major,
+    grid style={Ink!10, line width=0.35pt},
+    legend style={at={(0.02,0.975)}, anchor=north west, font=\scriptsize,
+                  row sep=-1pt, inner sep=2.2pt, fill=white, fill opacity=0.96,
+                  draw=Ink!28},
+    legend image post style={xscale=0.76},
+    legend cell align=left,
+  ]
+    % Smooth lines + exact aligned markers
+    \addplot[name path=linear, Ink, solid, line width=0.95pt,
+             mark=o, mark size=1.7pt, mark options={solid, fill=white, draw=Ink},
+             samples at={3,4.5,6,7.5,9,10.5,12}] (10^x, 10^x);
+    \addlegendentry{$n$ (Zhu et al., superlinear gates)}
+
+    \addplot[name path=ceil, InkGray, densely dashed, line width=1.10pt,
+             mark=diamond*, mark size=1.9pt, mark options={solid, fill=white, draw=InkGray},
+             samples at={3,4.5,6,7.5,9,10.5,12}]
+      (10^x, {10^x / (x * ln(10)/ln(2))});
+    \addlegendentry{$n/\log_2 n$ (Thm.~5 ceiling)}
+
+    \addplot[Ink!8, draw=none, forget plot] fill between[of=linear and ceil];
+
+    \addplot[Navy, solid, line width=1.65pt,
+             mark=square*, mark size=1.8pt, mark options={solid, fill=Navy, draw=Navy},
+             samples at={3,4.5,6,7.5,9,10.5,12}]
+      (10^x, {10^x / ((x * ln(10)/ln(2))^2)});
+    \addlegendentry{$n/\log_2^2 n$ (this work, $O(n)$ gates)}
+
+    % Crimson curve: enters cleanly at ymin boundary (x=4.53), markers strictly visible (>= 10^6)
+    \addplot[Crimson, densely dotted, line width=1.2pt,
+             domain=4.53:12, samples=30, forget plot]
+      (10^x, {10^x / ((x * ln(10)/ln(2))^3)});
+    \addplot[Crimson, densely dotted, line width=1.2pt,
+             mark=triangle*, mark size=2.0pt, mark options={solid, fill=white, draw=Crimson},
+             samples at={6,7.5,9,10.5,12}]
+      (10^x, {10^x / ((x * ln(10)/ln(2))^3)});
+    \addlegendentry{$n/\log_2^3 n$ (Thm.~4 Abelian)}
+
+    \addplot[InkGray!85, dash pattern=on 4pt off 1.6pt on 1pt off 1.6pt,
+             line width=0.95pt, mark=x, mark size=2.1pt,
+             mark options={solid, draw=InkGray!85},
+             samples at={3,4.5,6,7.5,9,10.5,12}]
+      (10^x, {10^(x/2)});
+    \addlegendentry{$\sqrt{n}$ (surface / HGP)}
+
+    \node[font=\tiny, text=InkGray, rotate=28, anchor=center]
+      at (axis cs:2.0e10,3.42e9) {no staircases};
+  \end{loglogaxis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,31 @@
+% =============================================================================
+% sections/sec08_discussion.tex — Section VIII: Discussion, Limitations, Open Problems
+% =============================================================================
+\section{Discussion, Limitations, and Open Problems}
+\label{sec:discussion}
+
+\subsection{Engineering Limitations}
+\label{sec:disc-limits}
+
+Theorems~\ref{thm:main-lean}--\ref{thm:main-A2} map out the asymptotic and structural frontier of fast-encodable qLDPC codes, but they should not be misread as near-term hardware blueprints. Five practical limitations deserve explicit emphasis:
+\begin{enumerate}
+\item \emph{Astronomical constant prefactors:} Even after our explicit-prime reduction down to $p_0 = 342{,}000{,}097$ (Appendix~\ref{app:explicit-primes}), the raw check weights scale as $O(\Delta_0^2)$ and $\ConeFiveSimp$ adds $O(\Delta_0^8)$ qubit overhead, pushing provable blocklengths well past $10^{40}$. Bridging the gap between our small illustrative benchmarks ($[[20, 4, 3; 5]]$, $[[104, 8, 6; 6]]$, $[[234, 18, 6; 6]]$, where the semicolon records maximum check weight $w$) and provable expansion remains wide open.
+\item \emph{Existential constant-size seed in Theorem~\ref{thm:main-lps}:} Once the two binary matrices $(H_A^{\mathrm{pyr}}, H_B^{\mathrm{pyr}})$ are fixed, generating codes from any input prime $q$ takes $O_{\Delta_0}(n)$ deterministic word-RAM operations, yet finding those two constant-size seeds in $\poly(\Delta_0)$ time (rather than finite $O_{\Delta_0}(1)$ exhaustive search) remains open. (Theorem~\ref{thm:main-lean} avoids random local codes via Ref.~\cite{HLMRZ2025}, at the cost of similarly large implicit constants.)
+\item \emph{All-to-all qubit connectivity:} Both our encoders and Ref.~\cite{ZhuLinZhengWang2026} assume arbitrary parallel two-qubit gates; laying them out in $2$D or $3$D local hardware incurs routing depth governed by the Bravyi--Poulin--Terhal bound~\cite{BravyiPoulinTerhal2010}.
+\item \emph{Noiseless unitary encoding, not fault-tolerant state preparation:} A single fault early in a depth-$O(\log n)$ Clifford encoder can spread across $O(n)$ physical qubits. Turning these circuits into fault-tolerant encoded state preparation requires additional syndrome extraction or verified-ancilla techniques.
+\item \emph{No linear-time syndrome decoder proved here:} Unlike good quantum Tanner codes~\cite{DinurHsiehLinVidick2023,ZhuLinZhengWang2026}, we do not prove a linear-time decoder for our multilevel staircase cascade; whether the local cleaning routines of Sections~\ref{sec:lossless}--\ref{sec:lps} (in particular the sequential anti-diagonal sweep of Section~\ref{sec:lps}) adapt into an efficient parallel decoder is an appealing question.
+\end{enumerate}
+
+\subsection{Three Concrete Open Problems}
+\label{sec:disc-open}
+
+Our results sharply frame three next steps:
+\begin{enumerate}
+\item \emph{Closing the $(\log n)^{1/2 + o(1)}$ gate gap in \texttt{op\_62c9d73ced040f87}:} Combining Theorem~\ref{thm:main-A2} with Zhu \textit{et al.}~\cite{ZhuLinZhengWang2026} isolates a crisp target: construct an asymptotically good qLDPC family ($k = \Theta(n)$, $d = \Theta(n)$, $w = O(1)$) admitting an exact unitary encoder of optimal depth $\Theta(\log n)$ \emph{and} linear gate count $O(n)$. By Theorem~\ref{thm:main-A2}, any solution must avoid constant-degree skip-staircase lifted products; reducing the iterated-extension borrowing overhead of Ref.~\cite{ZhuLinZhengWang2026} from $n(\log n)^{1/2 + o(1)}$ to $O(n)$ is a direct path.
+\item \emph{Single-shot decoding and fault-tolerant weight-$5$ compilation:} Corollary~\ref{cor:zhu-cone5} shows that $\ConeFiveSimp$ reduces the check weight of Ref.~\cite{ZhuLinZhengWang2026} to $w_X, w_Z \le 5, q_{\mathrm{tot}} \le 6$ while preserving depth $\Theta(\log n)$, linear distance, and $n_{\mathrm{anc}} = 0$. Checking whether single-shot decodability and Gibbs-state preparation survive $\ConeFiveSimp$ (or a variant) is directly relevant to low-weight fault-tolerant architectures.
+\item \emph{Lean~4 mechanization of $\ConeFiveSimp$ and Theorem~\ref{thm:main-A2}:} Extending our $34$-file Lean~4 formalization~\cite{Bevins2026_lean4} to cover the discrete-Morse collapse of $\Xsimp(\Gamma)$ (Theorem~\ref{thm:main-cone5}) and the universal skip-staircase ceiling (Theorem~\ref{thm:main-A2}) would bring the entire weight-$5$ encoder and impossibility frontier into machine-checked certainty.
+\end{enumerate}
+
+\begin{acknowledgments}
+The authors thank the Lean~4 and Mathlib4 communities for open-source verification infrastructure and independent kernel checkers, and acknowledge the Gemini~4 Neon agent swarm---steered by the authors along the $[[n, k, d; w, T]]$ parameter frontier while investigating Problem~\texttt{op\_ad474bf3083462b6}~\cite{QIQCOP_weight4,WeiHanHeLiLiu2026}---for the accidental discovery of the staircase-and-cone construction and assistance with Lean~4 proof search. Source code, the compiled preprint, Lean~4 proofs, and Python verification scripts are publicly available at \url{https://github.com/sjbevins/fast-qldpc-staircase-lean4}.
+\end{acknowledgments}

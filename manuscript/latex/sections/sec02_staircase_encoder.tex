@@ -1,0 +1,282 @@
+% =============================================================================
+% sections/sec02_staircase_encoder.tex — Section II: Lifted Products & Staircase
+% Unconditional Lean 4 Core (Props. II.1, II.6; Lem. II.2; Rem. II.3; Thm. II.4; Ex. II.5)
+% =============================================================================
+\section{Lifted Products and Fill-In-Free Staircase Encoding}
+\label{sec:staircase}
+
+\paragraph*{Geometric and Homological Picture.}
+A lifted-product code $\LP_G(H_1, H_2)$ is the balanced product of two $1$-dimensional $G$-equivariant chain complexes, $C_1^{(s)} \xrightarrow{H_s} C_0^{(s)}$ ($s = 1, 2$), over the binary group algebra $\Ftwo[G]$. Geometrically, its qubits, $X$-checks, and $Z$-checks form a grid of commuting squares whose faces satisfy $\partial_1 \partial_2 = 0$ simply because left and right multiplication in $G$ commute [Fig.~\ref{fig:staircase}(a)]. In a generic lifted product, Gaussian elimination on $H_s$ creates quadratic ``fill-in,'' blocking fast parallel encoding. We remove fill-in entirely by choosing each $H_s$ to be an \emph{upper-bidiagonal staircase}---a chain of sparse expander maps $M_p^{(s)}$ paired with identity blocks [Fig.~\ref{fig:staircase}(b)]. Right-multiplying by elementary involutive block shears $E_k^2 = I$ peels off every level in order with zero fill-in, reducing $H_s T_s = [0 \mid I]$ in $D$ stages. Because the two factors act from opposite sides of $G$, their shears commute and compile via K\"onig's bipartite edge-coloring theorem into a measurement-free, zero-workspace, exact $+1$-sign Clifford encoder. Shaping the slice widths as a \emph{chimney--pyramid}---a constant-width chimney of height $L$ topped by a doubling pyramid of height $\Rpyr = \lceil \log_2 L \rceil$---holds the rate above $1/13$ while making the total gate count telescope linearly in $N$ at depth $O(D)$.
+
+\subsection{Notation and Non-Abelian Lifted Products}
+\label{sec:staircase-notation}
+
+Table~\ref{tab:notation} collects the principal symbols used throughout the paper so readers can cross-reference both the lossless-expander core (Sections~\ref{sec:staircase}--\ref{sec:lossless}) and the Ramanujan and weight-reduction extensions (Sections~\ref{sec:lps}--\ref{sec:impossibility}).
+
+\begin{table*}[t]
+\centering
+\caption{Notation and parameter quick-reference across the manuscript.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}p{0.135\textwidth}p{0.325\textwidth}p{0.135\textwidth}p{0.325\textwidth}@{}}
+\toprule
+\raggedright\textbf{Symbol} & \raggedright\textbf{Definition / Role} & \raggedright\textbf{Symbol} & \raggedright\textbf{Definition / Role} \tabularnewline
+\midrule
+\raggedright $G$, $\ell = |G|$ & \raggedright Finite group (e.g., $\PSL_2(\Fq)$, order $q(q^2{-}1)/2$) & \raggedright $\Ttwo, \TCl, G_2$ & \raggedright $\CNOT$ depth, Clifford depth, $\CNOT$ gate count \tabularnewline
+\raggedright $\calR = \Ftwo[G]$ & \raggedright Binary group algebra, $(\sum c_g g)^* = \sum c_g g^{-1}$ & \raggedright $p_0, \Delta_0$ & \raggedright LPS prime $p_0 \equiv 1\,(16)$, degree $\Delta_0 = p_0 + 1$ \tabularnewline
+\raggedright $L, \Rpyr, D$ & \raggedright Chimney / pyramid heights ($\lceil\log_2 L\rceil$), $D = L + \Rpyr$ & \raggedright $r_0, c_0$ & \raggedright Max row / col.\ weights of level maps $M_p^{(s)}$ \tabularnewline
+\raggedright $u$ (or $k_0$) & \raggedright Unit slice width (Thm.~1 LCM $u$; Thm.~3 dim.\ $k_0$) & \raggedright $\bt, \beta_0, \eta$ & \raggedright 2D contraction, 1D exp.\ ($\beta_0 \ge \bt > 1$), $\eta = \beta_0^{-1}$ \tabularnewline
+\raggedright $n_p, n_{\mathrm{tot}}, m_{\mathrm{tot}}$ & \raggedright Slice widths; $n_{\mathrm{tot}} = n_D + m_{\mathrm{tot}}$ & \raggedright $S_{\mathrm{syn}}, \widetilde{A}_0, A_0$ & \raggedright Local syndrome and row-$0$ boundary mass bounds \tabularnewline
+\raggedright $N, K$ & \raggedright Raw qubits $(n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2)\ell$, logicals $n_D^2 \ell$ & \raggedright $\rho_0^{(\mu_2)}, d_{\mathrm{sm}}, d_{\mathrm{big},m}$ & \raggedright Low-rate PE constant and GV thresholds (App.~\ref{app:explicit-primes}) \tabularnewline
+\raggedright $w_0, q_0$ & \raggedright Raw max check weight and qubit degree (Thm.~1) & \raggedright $\mathfrak{w}_\alpha, \mathfrak{q}_\alpha$ & \raggedright Input check weight / degree entering $\ConeFiveSimp$ \tabularnewline
+\raggedright $n_{\mathrm{anc}}, H_{\mathrm{prism}}$ & \raggedright Extra ancillae ($n_{\mathrm{anc}}{=}0$); prism height in $\Xsimp(\Gamma)$ & \raggedright $w_\alpha, q_\alpha, q_{\mathrm{tot}}$ & \raggedright Reduced check weight ($\le 5$), $q_\alpha \le 3, q_{\mathrm{tot}} \le 6$ \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Let $G$ be a finite group of order $\ell = |G|$ and let $\calR = \Ftwo[G]$ be its binary group algebra with convolution multiplication $(a \cdot b)_g = \sum_{h \in G} a_h b_{h^{-1} g}$ and anti-involution $(r^*)_g = r_{g^{-1}}$. For any $m \times n$ matrix $A \in \calR^{m \times n}$, define its conjugate transpose $(A^*)_{j, i} := (A_{i, j})^* \in \calR^{n \times m}$ and its exact binary Hamming weight $|A| := \sum_{i, j, g} \mathbf{1}[A_{i, j, g} \neq 0]$ in the standard $G$-basis.
+
+Given $H_1 \in \calR^{m_1 \times n_1}$ and $H_2 \in \calR^{m_2 \times n_2}$, the \emph{lifted-product} binary CSS code $\LP_G(H_1, H_2)$~\cite{BreuckmannEberhardt2021,PanteleevKalachev2022_almost,PanteleevKalachev2022_good} (generalizing quasi-cyclic lifts to arbitrary non-Abelian group algebras via balanced products~\cite{BreuckmannEberhardt2021}) is the $3$-term chain complex over $\calR$ acting on $N = (n_1 n_2 + m_1 m_2)\ell$ physical qubits,
+\begin{widetext}
+\begin{equation}
+\label{eq:lp-complex}
+\underbrace{\calR^{n_1 \times m_2}}_{C_2\ (X\text{-checks})}
+\xrightarrow{\;\partial_2\;}
+\underbrace{\calR^{n_1 \times n_2} \oplus \calR^{m_1 \times m_2}}_{C_1 = Q_{00} \oplus Q_{11}\ (N\text{ qubits})}
+\xrightarrow{\;\partial_1\;}
+\underbrace{\calR^{m_1 \times n_2}}_{C_0\ (Z\text{-checks})},
+\end{equation}
+with boundary and coboundary maps
+\begin{equation}
+\label{eq:lp-maps}
+\partial_2(W) = (W H_2,\; H_1 W), \qquad
+\partial_1(X, Y) = H_1 X + Y H_2, \qquad
+\partial_1^{\mathsf{T}}(V) = (H_1^* V,\; V H_2^*), \qquad
+\partial_2^{\mathsf{T}}(U, U') = U H_2^* + H_1^* U'.
+\end{equation}
+\end{widetext}
+Associativity $(H_1 W) H_2 = H_1 (W H_2)$ over $\Ftwo$ immediately gives $\partial_1 \partial_2(W) = H_1(W H_2) + (H_1 W) H_2 = 0$, so every $+1$-sign $X$-stabilizer $+X(\partial_2 W)$ commutes with every $+1$-sign $Z$-stabilizer $+Z(\partial_1^{\mathsf{T}} V)$. In homological terms, the pure-sector distances are the minimum Hamming weights of nontrivial $1$-cycles and $1$-cocycles:
+\begin{align}
+d_X(\mathcal{Q}) &:= \min\{|X|{+}|Y|:(X,Y)\in\ker\partial_1\setminus\im\partial_2\}, \nonumber \\
+d_Z(\mathcal{Q}) &:= \min\{|U|{+}|U'|:(U,U')\in\ker\partial_2^{\mathsf{T}}\setminus\im\partial_1^{\mathsf{T}}\}.
+\label{eq:lp-dist}
+\end{align}
+In our Lean~4 formalization (Table~\ref{tab:ledger}), both distance predicates require an explicit nontrivial minimizing witness, ruling out empty-set infimum vacuity.
+
+\subsection{Cohomological Duality via Cyclic Trace}
+\label{sec:staircase-duality}
+
+In a non-Abelian group algebra, left and right multiplication do not agree elementwise, so it is natural to worry that $Z$-distance (cohomology) might require a separate proof from $X$-distance (homology). Recalling the standard Frobenius-trace adjoint duality of $\Ftwo[G]$ and lifted-product complexes~\cite{BreuckmannEberhardt2021,PanteleevKalachev2022_good} (stated here in explicit coordinate form for direct alignment with our Lean~4 proof), a four-line cyclic-trace identity turns every $1$-cocycle of $\LP_G(H_1, H_2)$ directly into a $1$-cycle of the swapped complex $\LP_G(H_2, H_1)$ without changing its Hamming weight.
+
+\begin{proposition}[Cyclic-Trace Adjoint Duality]
+\label{prop:lean-R1}
+Define the identity-coefficient trace $\tau(C) := \sum_i C_{i, i, 1_G} \in \Ftwo$ on square $\calR$-matrices and the standard orthonormal $\Ftwo$-pairing $\langle X, U \rangle := \sum_{i, j, g} X_{i, j, g} U_{i, j, g}$. Then for all conformable matrices over $\calR = \Ftwo[G]$:
+\begin{enumerate}
+\item $\tau(C D) = \tau(D C)$ and $\langle X, U \rangle = \tau(X U^*)$;
+\item $\langle A X, U \rangle = \langle X, A^* U \rangle$ and $\langle X B, U \rangle = \langle X, U B^* \rangle$;
+\item for every $H_1 \in \calR^{m_1 \times n_1}$, $H_2 \in \calR^{m_2 \times n_2}$, and $d \in \mathbb{N}$,
+\begin{equation}
+\label{eq:duality}
+d_Z\bigl(\LP_G(H_1, H_2)\bigr) = d \;\Longleftrightarrow\; d_X\bigl(\LP_G(H_2, H_1)\bigr) = d.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $\tau(CD) = \sum_{i, j, h} C_{i, j, h} D_{j, i, h^{-1}}$ and substituting $h \mapsto h^{-1}$ yields $\tau(CD) = \tau(DC)$, and $\tau(X U^*) = \sum_{i, j, h} X_{i, j, h} (U^*)_{j, i, h^{-1}} = \sum_{i, j, h} X_{i, j, h} U_{i, j, h} = \langle X, U \rangle$. Associativity and trace cyclicity immediately give $\langle A X, U \rangle = \tau(A X U^*) = \tau(X U^* A) = \tau(X (A^* U)^*) = \langle X, A^* U \rangle$ and $\langle X B, U \rangle = \tau(X B U^*) = \tau(X (U B^*)^*) = \langle X, U B^* \rangle$. Applying the weight-preserving involution $\Theta_1(U, U') := (U^*, U'^*)$ maps the cocycle condition $\partial_2^{\mathsf{T}}(U, U') = U H_2^* + H_1^* U' = 0$ onto $H_2 U^* + U'^* H_1 = 0$, i.e., $\partial_1^{(H_2, H_1)}(U^*, U'^*) = 0$, and maps coboundaries $\partial_1^{\mathsf{T}}(V) = (H_1^* V, V H_2^*)$ onto boundaries $(V^* H_1, H_2 V^*) = \partial_2^{(H_2, H_1)}(V^*)$, proving~\eqref{eq:duality}. (In Lean~4, part~(3) is proved as \texttt{adjoint\_duality} in \texttt{Algebra/AdjointDuality.lean} via \texttt{Matrix.conjTranspose\_mul}, while the trace pairing and adjoint identities~(1)--(2) live in \texttt{Algebra/ChainDuality.lean} and \texttt{LightCone/DepthLowerBound.lean}.)
+\end{proof}
+
+\subsection{Chimney--Pyramid Staircases and Fill-In-Free Elimination}
+\label{sec:staircase-elim}
+
+Fix positive integers $u, L, \Rpyr \ge 1$ obeying $L \le 2^{\Rpyr}$, and set depth $D := L + \Rpyr$. Define the \emph{chimney--pyramid slice-width schedule} [Fig.~\ref{fig:staircase}(b)]
+\begin{equation}
+\label{eq:width-schedule}
+n_p := \begin{cases}
+u, & 0 \le p \le L\quad (\text{constant-width chimney}), \\
+2^{p - L} u, & L < p \le D\quad (\text{doubling pyramid}),
+\end{cases}
+\end{equation}
+with top width $n_D = 2^{\Rpyr} u$, check-slice sum $m_{\mathrm{tot}} := \sum_{p=0}^{D-1} n_p = (L + 2^{\Rpyr} - 1) u$, and column-slice sum $n_{\mathrm{tot}} := n_D + m_{\mathrm{tot}} = (L + 2^{\Rpyr + 1} - 1) u$. Given any family of level maps $M_p \equiv M_p^{(s)} \in \calR^{n_{p-1} \times n_p}$ ($1 \le p \le D$), order column slices left-to-right $(C_D, C_{D-1}, \dots, C_0)$ and row blocks top-to-bottom $(R_D, \dots, R_1)$ to form the upper-bidiagonal \emph{staircase operator}
+\begin{equation}
+\label{eq:H-staircase}
+H = \begin{pmatrix}
+M_D & I_{n_{D-1}} & 0 & \cdots & 0 \\
+0 & M_{D-1} & I_{n_{D-2}} & \cdots & 0 \\
+\vdots & \ddots & \ddots & \ddots & \vdots \\
+0 & \cdots & 0 & M_1 & I_{n_0}
+\end{pmatrix} \in \calR^{m_{\mathrm{tot}} \times n_{\mathrm{tot}}},
+\end{equation}
+which acts on slice-indexed vectors $v = (v_D, \dots, v_0)$ as $(H v)_p = M_p v_p + v_{p-1}$ ($1 \le p \le D$). Shifting to $0$-based shear indexing $k \in \{0, \dots, D - 1\}$, define the elementary block shear $E_k$ (using $M_{k+1}^{(s)}$) that updates only slice $k$ via $(E_k v)_k := v_k + M_{k+1} v_{k+1}$ and leaves every other slice untouched. Compose them in opposite orders to form $T^{-1} := E_{D-1} \circ \cdots \circ E_0$ and $T := E_0 \circ \cdots \circ E_{D-1}$ (here $T, T_s$ denote elimination operators, distinct from the circuit-depth scaling $T$ in the $[[n, k, d; w, T]]$ notation of Section~\ref{sec:intro-frontier}).
+
+Both structural ingredients have deep classical roots: upper-bidiagonal (``dual-diagonal'' or ``staircase'') parity-check matrices enabling zero-fill-in linear-time encoding go back to classical LDPC and irregular repeat-accumulate codes~\cite{RichardsonUrbanke2001,JinKhandekarMcEliece2000}, while the geometrically doubling $1{:}2$ expander-pyramid schedule (giving telescoping linear gate counts at logarithmic depth) originates with Spielman~\cite{Spielman1996} and Guruswami and Indyk~\cite{GuruswamiIndyk2005} (lifted to quantum codes in Ref.~\cite{WillsLinZhangHsieh2026}). Our new structural motif is stacking a Spielman-style doubling pyramid atop a constant-width expander \emph{chimney} inside a \emph{non-Abelian lifted-product factor} $H_s \in \calR^{m_{\mathrm{tot}} \times n_{\mathrm{tot}}}$, simultaneously preserving $K/N > 1/13$, $O(N)$ telescoping gates, $O(D)$ depth, and $2^{-L}$ homological contraction.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig02_lifted_staircase.pdf}
+\caption{Geometry of the non-Abelian staircase lifted product. \textbf{(a)}~Each $2$-cell ($X$-check) is a commuting square formed by left multiplication by $a \in G$ and right multiplication by $b \in G$; associativity $(a g) b = a (g b)$ gives $\partial_1 \partial_2 = 0$, and swapping $H_1 \leftrightarrow H_2$ exchanges $X$- and $Z$-distances (Proposition~\ref{prop:lean-R1}). \textbf{(b)}~Upper-bidiagonal chimney--pyramid factor $H_s$ ($L = 3$, $\Rpyr = 2$, $D = 5$, with level maps $M_p \equiv M_p^{(s)}$; in the LPS instantiation of Sec.~\ref{sec:lps-seed}, diagonal replication writes the top pyramid block $M_5^{(s)} = I_2 \otimes M_{\mathrm{pyr}}^{(s)}$). Deleting the top logical slice $K_{\mathrm{top}} = C_D$ leaves an invertible lower-unitriangular pivot matrix $U_s$, while involutive shears reduce $H_s T_s = [0 \mid I_{m_{\mathrm{tot}}}]$ with zero fill-in (Lemma~\ref{lem:lean-L1}). \textbf{(c)}~The $(D + 1) \times (D + 1)$ cell grid of $\LP_G(H_1, H_2)$, showing boundary row $p = 0$, $1$D boundary column $r = 0$, the four interior shape zones $(\mu_1, \mu_2) \in \{1, 2\}^2$, and the logical corner $K = n_D^2 \ell$.}
+\label{fig:staircase}
+\end{figure*}
+
+Intuitively, each elementary shear $E_k$ just adds a copy of $M_{k+1} v_{k+1}$ into slice $k$ without touching slice $k + 1$; doing that twice cancels identically mod~$2$ ($E_k^2 = I$). Running the shears from the bottom up ($E_0$, then $E_1$, \dots, then $E_{D-1}$) ensures every slice still holds its original input when read, so no new cross-slice entries (``fill-in'') are ever created.
+
+\begin{lemma}[Fill-In-Free Elimination and Constant Rate]
+\label{lem:lean-L1}
+For any finite group $G$ and any depth-$D$ staircase operator $H$ of the form~\eqref{eq:H-staircase}:
+\begin{enumerate}
+\item \emph{Shear involutivity and zero fill-in:} Every elementary shear obeys $E_k^2 = I$ over $\Ftwo[G]$; $T$ and $T^{-1}$ are mutual inverses fixing the top slice $v_D$ identically; $(T^{-1} v)_k = (H v)_k$ for all $0 \le k < D$; and $H T = [0 \mid I_{m_{\mathrm{tot}}}]$.
+\item \emph{Unique pivot lift:} For every $y \in \bigoplus_{p=0}^{D-1} \calR^{n_p}$, there is a unique $v$ with $v_D = 0$ and $H v = y$.
+\item \emph{Constant-rate width inequalities:} For all $u, L, \Rpyr \ge 1$ with $L \le 2^{\Rpyr}$, we have $m_{\mathrm{tot}} = (L + 2^{\Rpyr} - 1) u < 2 n_D$, $n_{\mathrm{tot}} = (L + 2^{\Rpyr + 1} - 1) u < 3 n_D$, and $n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2 < 13 n_D^2$ (hence $K/N > 1/13$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Each shear $E_k$ modifies slice $k$ using only slice $k + 1 \neq k$, so applying $E_k$ twice adds $2 M_{k+1} v_{k+1} = 0 \pmod 2$. Hence $E_k^2 = I$ and $(T^{-1})^{-1} = E_0 \cdots E_{D-1} = T$. In $T^{-1} = E_{D-1} \circ \cdots \circ E_0$, shear $E_0$ overwrites $v_0$ with $v_0 + M_1 v_1$ while leaving $v_1, \dots, v_D$ untouched; by induction, when $E_k$ fires, both slices $k$ and $k + 1$ still hold their original entries, so $(T^{-1} v)_k = v_k + M_{k+1} v_{k+1} = (H v)_k$ with zero fill-in, while slice $D$ is never modified. Evaluating at $v = T w$ gives $H T w = (w_{D-1}, \dots, w_0)$, i.e., $H T = [0 \mid I_{m_{\mathrm{tot}}}]$.
+(2)~Because $T^{-1}(v) = (v_D, H v)$ is a bijection, the unique solution with $v_D = 0$ and $H v = y$ is $v = T(0, y)$ (in Lean~4, this consequence is proved directly where used in \texttt{Distance/CycleMinimality.lean} and \texttt{Distance/UpperBound.lean}).
+(3)~Writing $n_{\mathrm{tot}} = (L - 1 + 2 \cdot 2^{\Rpyr}) u$ and $m_{\mathrm{tot}} = (L - 1 + 2^{\Rpyr}) u$ with $n_D = 2^{\Rpyr} u$, the bound $L \le 2^{\Rpyr}$ gives $n_{\mathrm{tot}}/n_D < 3$ and $m_{\mathrm{tot}}/n_D < 2$, so $n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2 < (9 + 4) n_D^2 = 13 n_D^2$.
+\end{proof}
+
+\begin{remark}[Exact Rate Range]
+\label{rem:exact-rate}
+Setting $x := (L - 1)/2^{\Rpyr} \in [0, 1)$ in Lemma~\ref{lem:lean-L1}(3) gives $n_{\mathrm{tot}}/n_D = 2 + x$ and $m_{\mathrm{tot}}/n_D = 1 + x$, yielding the exact rate formula
+\begin{equation}
+\label{eq:exact-rate}
+\frac{K}{N} = \frac{n_D^2}{n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2} = \frac{1}{2 x^2 + 6 x + 5} \;\in\; \left(\frac{1}{13},\, \frac{2}{17}\right]
+\end{equation}
+for all $L \ge 2$ with $\Rpyr = \lceil \log_2 L \rceil$ (since $2^{\Rpyr - 1} < L \le 2^{\Rpyr}$ implies $x \in [1/2, 1 - 2^{-\Rpyr}]$), with $K/N = 1/5$ at $L = 1$ and $K/N = 2/17$ attained whenever $L = 2^{\Rpyr - 1} + 1$. Note that \texttt{Algebra/StaircaseElim.lean} and Theorem~\ref{thm:main-lean} require only the lower bound $K/N > 1/13$; the upper bound $2/17$ is an analytic refinement used in Theorem~\ref{thm:main-lps}.
+\end{remark}
+
+Notice how cleanly the logical dimension $K = n_D^2 \ell$ appears without invoking K\"unneth formulas: deleting the leading $n_D$ columns $K_{\mathrm{top}} = C_D$ of $H_s$ exposes the invertible lower-unitriangular pivot matrix $U_s$ [Fig.~\ref{fig:staircase}(b)], immediately pinning $\rk_{\Ftwo}(H_X) = \rk_{\Ftwo}(H_Z) = n_{\mathrm{tot}} m_{\mathrm{tot}} \ell$ and $K = (n_{\mathrm{tot}} - m_{\mathrm{tot}})^2 \ell = n_D^2 \ell$.
+
+\subsection{Zero-Workspace Fast Clifford Encoder}
+\label{sec:staircase-encoder}
+
+Given a chimney--pyramid staircase pair $(H_1, H_2)$ whose level maps $M_p^{(s)}$ have binary row weights $\le r_0$ and binary column weights $\le c_0$ ($1 \le c_0 \le r_0$), we turn the zero-fill-in factorizations $H_1 T_1 = [0 \mid I]$ and $H_2 T_2 = [0 \mid I]$ directly into an exact, measurement-free, zero-workspace ($n_{\mathrm{anc}} = 0$) Clifford circuit on the $N = (n_{\mathrm{tot}}^2 + m_{\mathrm{tot}}^2)\ell$ code qubits.
+
+The idea is simple: prepare a trivial product-and-Bell stabilizer state whose $+X$ and $+Z$ checks sit in decoupled single-qubit blocks, then apply a single pure-CNOT circuit implementing the shear pair $(T_1, T_2^{-T})$. Following the standard exact $+1$-sign CNOT-conjugation calculus~\cite{CleveGottesman1997,AaronsonGottesman2004,BravyiMaslov2021} and the product-code motif of compiling encoders via commuting left/right factor transforms after preparing a trivial state (cf.\ Ref.~\cite{ZhuLinZhengWang2026}, Proposition~2.1 and Lemma~4.3), our contribution is observing that zero-fill-in staircase shears $(T_1, T_2^{-T})$ compile into $n_{\mathrm{anc}} = 0$ K\"onig-layered circuits of depth $\le 2 r_0 D + 2$ and exact linear gate count $\le (2 c_0 + 1) N$.
+
+Specifically, split $Q_{00} = [n_{\mathrm{tot}}] \times [n_{\mathrm{tot}}] \times G$ along $K_{\mathrm{top}} = C_D$ (width $n_D$) and $P = \bigsqcup_{p=0}^{D-1} C_p$ (width $m_{\mathrm{tot}}$) into four disjoint registers: logical inputs $L_{\mathrm{in}} := K_{\mathrm{top}} \times K_{\mathrm{top}} \times G$ ($K = n_D^2 \ell$ qubits), $A_X^{\mathrm{kp}} := K_{\mathrm{top}} \times P \times G$, $A_Z^{\mathrm{pk}} := P \times K_{\mathrm{top}} \times G$, and $P_{12} := P \times P \times G$ ($m_{\mathrm{tot}}^2 \ell$ qubits, paired one-to-one with $Q_{11}$). Place an arbitrary unknown state $|\psi\rangle$ (possibly entangled with an external reference system) on $L_{\mathrm{in}}$ and $|0\rangle$ on the remaining $N - K$ qubits. Then apply $U = U_C \circ U_{\mathrm{prep}}$ (Stages~2a and~2b commute by associativity of $\calR$, so they may run in either order; Example~\ref{ex:c4-20q} runs right-then-left, while \texttt{Encoder/StaircaseCNOT.lean} composes left-then-right):
+\begin{enumerate}
+\item \textbf{Stage~0 ($H^{\otimes |A_X|}$, depth $1$):} Apply Hadamards in parallel to $A_X := A_X^{\mathrm{kp}} \sqcup P_{12}$ ($n_{\mathrm{tot}} m_{\mathrm{tot}} \ell$ gates).
+\item \textbf{Stage~1 ($U_{\mathrm{Bell}}$, depth $1$):} Apply $m_{\mathrm{tot}}^2 \ell$ parallel CNOTs from each $(i, j, g) \in P_{12}$ to $(i, j, g) \in Q_{11}$, preparing Bell pairs across $P_{12} \sqcup Q_{11}$.
+\item \textbf{Stage~2a (right shears $\mathcal{R}_2(T_2^{-T})$, depth $\le r_0 D$):} Apply the transposed right-factor shears $(E_k^{(2)})^*$ on $Q_{00}$ in order $k = D - 1$ first through $k = 0$ last. Since gates applied first-to-last multiply right-to-left on basis kets, this implements $(E_0^{(2)})^* \cdots (E_{D-1}^{(2)})^* = T_2^{-*}$ on the right index (denoted $\mathcal{R}_2(T_2^{-T})$ in binary coordinates).
+\item \textbf{Stage~2b (left shears $\mathcal{L}_1(T_1)$, depth $\le r_0 D$):} Apply the left-factor shears $E_k^{(1)}$ on $Q_{00}$ in order $k = D - 1$ first through $k = 0$ last, multiplying right-to-left to form $E_0^{(1)} \cdots E_{D-1}^{(1)} = T_1$ on the left index (commuting with Stage~2a by associativity of $\calR$).
+\end{enumerate}
+
+Any pure-CNOT circuit acting on computational basis states as $|u\rangle \mapsto |C u\rangle$ ($C \in \GL_N(\Ftwo)$) conjugates Pauli operators with \emph{exact $+1$ signs}:
+\begin{align}
+U_C X(a) U_C^\dagger &= +X(C a), \nonumber \\
+U_C Z(b) U_C^\dagger &= +Z(C^{-T} b).
+\label{eq:cnot-conj}
+\end{align}
+Within each elementary shear $E_k^{(s)}$, the control slice ($k + 1$) and target slice ($k$) are disjoint, so all of its CNOTs commute pairwise and form a bipartite graph of maximum degree $\le \max(r_0, c_0) = r_0$. By K\"onig's edge-coloring theorem~\cite{Koenig1916}, each shear splits deterministically into at most $r_0$ disjoint parallel CNOT layers. Crucially, while the maximum degree $r_0$ controls \emph{depth}, the column weight $c_0$ controls the \emph{gate count} leaving slice $k + 1$ ($n_{k+1} \ell$ control qubits per fiber). Summing across all levels telescopes $\sum_{k=1}^D n_k = n_{\mathrm{tot}} - n_0 < n_{\mathrm{tot}}$, producing an exact linear gate count!
+
+\begin{theorem}[Fast Zero-Workspace Clifford Encoder]
+\label{thm:lean-T2}
+Let $(H_1, H_2)$ be any chimney--pyramid staircase pair over a finite group $G$ with schedule $(u, L, \Rpyr)$ ($L \le 2^{\Rpyr}$) and level-map binary row/column weight bounds $1 \le c_0 \le r_0$. Then $\mathcal{Q} = \LP_G(H_1, H_2)$ encodes $K = n_D^2 |G|$ logical qubits with bounded LDPC locality $(w_0, q_0) = (r_0 + c_0 + 2,\, 2 r_0 + 2)$, and $U = U_C \circ U_{\mathrm{prep}}$ is an exact zero-workspace ($n_{\mathrm{anc}} = 0$) unitary Clifford encoder mapping $|\psi\rangle \otimes |0\rangle^{\otimes(N-K)}$ isometrically onto the $+1$ CSS code space $\mathcal{C}(\mathcal{Q})$ with
+\begin{equation}
+\label{eq:thm-T2-bounds}
+\operatorname{depth}(U) \le 2 r_0 D + 2, \quad \operatorname{gates}(U) \le (2 c_0 + 1) N,
+\end{equation}
+while preserving arbitrary entanglement with any external reference system.
+\end{theorem}
+
+\begin{proof}
+We verify locality, the exact $+1$ stabilizer mapping, and circuit cost in four short steps.
+
+\emph{Step 1 (Check weights and qubit degree):} From~\eqref{eq:lp-maps} and~\eqref{eq:H-staircase}, every row of $H_s$ contains one identity entry plus one level-map row (weight $\le r_0 + 1$), and every column contains at most one identity entry plus one level-map column (weight $\le c_0 + 1$). Each $X$- or $Z$-check sums one row contribution and one column contribution, giving weight $\le (r_0 + 1) + (c_0 + 1) = r_0 + c_0 + 2$, while every physical qubit appears in at most $2(r_0 + 1)$ checks.
+
+\emph{Step 2 (Depth-2 preparation of the trivial staircase code $(P_1, P_2)$):} Let $P_s := [0 \mid I_{m_{\mathrm{tot}}}] \in \calR^{m_{\mathrm{tot}} \times n_{\mathrm{tot}}}$ project onto the lower slices $0, \dots, D - 1$, so Lemma~\ref{lem:lean-L1}(1) gives $H_s T_s = P_s$ and $P_s T_s^{-1} = H_s$. Stage~0 (Hadamards on $A_X = A_X^{\mathrm{kp}} \sqcup P_{12}$, $n_{\mathrm{tot}} m_{\mathrm{tot}} \ell$ gates) and Stage~1 (parallel CNOTs $P_{12} \to Q_{11}$, $m_{\mathrm{tot}}^2 \ell$ gates) form a depth-$2$ Clifford circuit $U_{\mathrm{prep}}$ of total gate count $n_{\mathrm{tot}} m_{\mathrm{tot}} \ell + m_{\mathrm{tot}}^2 \ell \le N$ (since $m_{\mathrm{tot}} \le n_{\mathrm{tot}}$). On computational basis states, Stage~0 sends each single-qubit $+Z$ stabilizer on $A_X$ to $+X$, and Stage~1 sends each $+X$ on $P_{12}$ to a pair $+X_{P_{12}} X_{Q_{11}}$ and each $+Z$ on $Q_{11}$ to a pair $+Z_{P_{12}} Z_{Q_{11}}$, while leaving $+X$ on $A_X^{\mathrm{kp}}$ and $+Z$ on $A_Z^{\mathrm{pk}}$ unchanged. Taking products over all basis elements yields precisely the $+1$ stabilizer group of the trivial lifted product $\LP_G(P_1, P_2)$:
+\begin{align*}
+U_{\mathrm{prep}}\, \Stab\!\bigl(|0\rangle^{\otimes(N-K)}\bigr)\, U_{\mathrm{prep}}^\dagger
+&= \bigl\langle +X(W' P_2,\, P_1 W'), \\
+&\qquad +Z(P_1^* V',\, V' P_2^*) \bigr\rangle.
+\end{align*}
+Indeed, $W' P_2$ places $W'$ in columns $P$ of $Q_{00}$ while $P_1 W'$ extracts its $P_{12}$ block onto $Q_{11}$, and symmetrically for $(P_1^* V', V' P_2^*)$. Because $U_{\mathrm{prep}}$ is unitary and acts as the inverse on any state $|\phi\rangle \in \mathcal{C}(\LP_G(P_1, P_2))$ to return $+1$ single-qubit $Z$ eigenstates on all $N - K$ ancilla wires, $U_{\mathrm{prep}}$ maps $|\psi\rangle \otimes |0\rangle^{\otimes(N-K)}$ isometrically and surjectively onto $\mathcal{C}(\LP_G(P_1, P_2))$.
+
+\emph{Step 3 (Exact $+1$-sign staircase CNOT conjugation):} By K\"onig's bipartite edge-coloring theorem~\cite{Koenig1916}, each left shear $E_k^{(1)}$ ($k = D - 1, \dots, 0$) and each right shear $E_k^{(2)}$ ($k = D - 1, \dots, 0$) compiles into at most $r_0$ pairwise-disjoint CNOT layers, forming a pure-CNOT circuit $U_C$ of depth $\le 2 r_0 D$. On state amplitudes, left-then-right shear execution acts as $(U_C \varphi)(X, Y) = \varphi(T_1^{-1} X T_2,\, Y)$, i.e., computational basis states map via $|X, Y\rangle \mapsto |T_1 X T_2^{-1},\, Y\rangle$. By~\eqref{eq:cnot-conj} and cyclic-trace adjointness $\langle T_1^{-*} U T_2^*,\, X \rangle = \langle U,\, T_1^{-1} X T_2 \rangle$ (Proposition~\ref{prop:lean-R1}(2)), $U_C$ conjugates exact $+1$-sign Paulis directly in group-algebra coordinates (with zero Kronecker-transpose ambiguity):
+\begin{align*}
+U_C X(A, B) U_C^\dagger &= +X(T_1 A T_2^{-1},\, B), \\
+U_C Z(U, U') U_C^\dagger &= +Z(T_1^{-*} U T_2^*,\, U').
+\end{align*}
+Applying $H_s T_s = P_s$ and $P_s T_s^{-1} = H_s$ yields two exact two-line non-Abelian identities:
+\begin{align*}
+\bigl(T_1 (W' P_2) T_2^{-1},\, P_1 W'\bigr)
+&= \bigl((T_1 W')(P_2 T_2^{-1}),\, H_1 (T_1 W')\bigr) \\
+&= \bigl((T_1 W') H_2,\, H_1 (T_1 W')\bigr) \\
+&= \partial_2(T_1 W'), \\
+\bigl(T_1^{-*} (P_1^* V') T_2^*,\, V' P_2^*\bigr)
+&= \bigl((P_1 T_1^{-1})^* (V' T_2^*),\, V' (T_2^* H_2^*)\bigr) \\
+&= \bigl(H_1^* (V' T_2^*),\, (V' T_2^*) H_2^*\bigr) \\
+&= \partial_1^{\mathsf{T}}(V' T_2^*),
+\end{align*}
+since $P_2^* = (H_2 T_2)^* = T_2^* H_2^*$. Because $W' \mapsto T_1 W'$ and $V' \mapsto V' T_2^*$ are bijections over $\calR$ (with inverses $T_1^{-1}$ and $T_2^{-*}$), $U_C$ conjugates the $+1$ stabilizers of $\LP_G(P_1, P_2)$ bijectively onto those of $\LP_G(H_1, H_2)$. Thus $U = U_C \circ U_{\mathrm{prep}}$ maps $|\psi\rangle \otimes |0\rangle^{\otimes(N-K)}$ isometrically and surjectively onto $\mathcal{C}(\mathcal{Q})$, preserving arbitrary entanglement with any external reference system by linearity.
+
+\emph{Step 4 (Logarithmic depth and telescoping linear gate count):} Summing layers gives $\operatorname{depth}(U) \le 2 + 2 r_0 D$. For each shear $k \in \{0, \dots, D - 1\}$, slice $k + 1$ has $n_{k+1} \ell$ basis elements, each acting as control (left shear) or target (right shear) for at most $c_0$ CNOTs along each of the $n_{\mathrm{tot}}$ columns (left shear) or rows (right shear) of $Q_{00}$, contributing at most $c_0 n_{\mathrm{tot}} n_{k+1} \ell$ gates per factor. Telescoping $\sum_{k=0}^{D-1} n_{k+1} = n_{\mathrm{tot}} - n_0 < n_{\mathrm{tot}}$ gives $\operatorname{gates}(U_C) \le 2 c_0 n_{\mathrm{tot}}^2 \ell \le 2 c_0 N$. Adding $\operatorname{gates}(U_{\mathrm{prep}}) \le N$ gives $\operatorname{gates}(U) \le (2 c_0 + 1) N$ (and noting $n_{\mathrm{tot}} m_{\mathrm{tot}} \ell < \frac{1}{2} N$ and $m_{\mathrm{tot}}^2 \ell + 2 c_0 n_{\mathrm{tot}} (\sum_{k=1}^D n_k)\ell < 2 c_0 N$ for $c_0 \ge 1$ sharpens this to $< (2 c_0 + \frac{1}{2}) N$, as used in Theorem~\ref{thm:main-lps}).
+\end{proof}
+
+\subsection{Worked Finite Anchor: \texorpdfstring{$[[20, 4, 3; 5]]$ over $C_4$}{[[20, 4, 3; 5]] over C\_4}}
+\label{sec:staircase-worked}
+
+To see Lemma~\ref{lem:lean-L1} and Theorem~\ref{thm:lean-T2} in action before moving to asymptotic expanders, we work out a concrete $20$-qubit benchmark. Following Ref.~\cite{WeiHanHeLiLiu2026}, the semicolon in $[[N, K, d; w]]$ records maximum check weight $w$ (\emph{not} entanglement-assisted ebits); this small code illustrates the staircase algebra and circuit layout, not the large-degree asymptotic family.
+
+\begin{example}[Certified Finite Benchmark: {$[[20, 4, 3; 5]]$ over $C_4$}]
+\label{ex:c4-20q}
+Take the cyclic group $G = C_4 = \langle x \mid x^4 = 1 \rangle$ ($\ell = 4$), depth $D = 1$, $n_1 = n_0 = 1$ (the degenerate base case $\Rpyr = 0, L = 1$ of~\eqref{eq:width-schedule}), and factor matrices $H_1 = [1 + x \mid 1]$ and $H_2 = [1 + x^3 \mid 1] \in \Ftwo[C_4]^{1 \times 2}$. The single elementary shears
+\begin{equation}
+E_0^{(1)} = \begin{pmatrix} 1 & 0 \\ 1 + x & 1 \end{pmatrix}, \qquad
+E_0^{(2)} = \begin{pmatrix} 1 & 0 \\ 1 + x^3 & 1 \end{pmatrix}
+\end{equation}
+satisfy $(E_0^{(s)})^2 = I_2$ over $\Ftwo[C_4]$ and clear $H_s E_0^{(s)} = [0 \mid 1]$ in one step. Under the left regular representation $(\BL(g))_{h', h} := \delta_{h', gh}$ and the harmonized right regular representation $(\BR(g))_{h', h} := \delta_{h', h g^{-1}}$ (a left action commuting with $\BL$), we have $\BL(x) = P_4$ ($(P_4)_{h', h} = \delta_{h', h+1 \bmod 4}$) and $\BR(x^3) = \BR(x^{-1}) = P_4$, so both factors lift to $[B \mid I_4]$ with $B = I_4 + P_4$, giving $N = (2^2 + 1^2) \cdot 4 = 20$ physical qubits ($Q_{00} = \{0, \dots, 15\}$, $Q_{11} = \{16, 17, 18, 19\}$) with check matrices
+\begin{widetext}
+\begin{equation}
+\label{eq:c4-checks}
+H_X = \begin{pmatrix} B & I_4 & 0 & 0 & B^T \\ 0 & 0 & B & I_4 & I_4 \end{pmatrix},
+\qquad
+H_Z = \begin{pmatrix} B & 0 & I_4 & 0 & B^T \\ 0 & B & 0 & I_4 & I_4 \end{pmatrix}.
+\end{equation}
+\end{widetext}
+Here $\rk(H_X) = \rk(H_Z) = 8$, $K = 4$, $w_X = w_Z = 5$, $q_X = q_Z = 3$, $q_{\mathrm{tot}} = 6$, and exhaustive enumeration over all $2^{12} = 4{,}096$ kernel vectors certifies $d_X = d_Z = 3$. Figure~\ref{fig:c4-encoder} shows the complete exact $+1$-sign zero-workspace encoder from Theorem~\ref{thm:lean-T2}: $8$ Hadamards on $A_X = \{4, 5, 6, 7, 12, 13, 14, 15\}$, $4$ Bell CNOTs ($P_{12} \to Q_{11}$), $16$ right-shear CNOTs in $2$ K\"onig layers, and $16$ left-shear CNOTs in $2$ K\"onig layers, totaling $8\,\mathrm{H} + 36\,\CX$ in depth $\Ttwo = 5$ ($\TCl = 6$). Direct $2^{20}$-amplitude complex statevector simulation confirms all $16$ stabilizer expectations equal $+1$ to machine precision ($< 1.8 \times 10^{-15}$); full check and logical tables appear in Appendix~\ref{app:benchmarks}.
+\end{example}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_finite_encoder_c4.pdf}
+\caption{Gate-by-gate zero-workspace ($n_{\mathrm{anc}} = 0$) exact $+1$-sign Clifford encoder for the illustrative $[[20, 4, 3; 5]]$ staircase code over $C_4$ (Example~\ref{ex:c4-20q}; register $Q_{00}$ comprises wires $0$--$15$ and $Q_{11}$ comprises wires $16$--$19$). Stage~0 applies $8$ Hadamards to the $X$-ancilla and Bell-control registers ($A_X^{\mathrm{kp}} \sqcup P_{12}$); five pairwise-disjoint CNOT layers implement Bell pairs $U_{\mathrm{Bell}}$ (L1, black), the transposed right shear $\mathcal{R}_2((E_0^{(2)})^*)$ (L2--L3, crimson), and the left shear $\mathcal{L}_1(E_0^{(1)})$ (L4--L5, navy), drawn horizontally staggered within each layer for clarity ($8\,\mathrm{H} + 36\,\CX$, $\Ttwo = 5$, $\TCl = 6$).}
+\label{fig:c4-encoder}
+\end{figure*}
+
+\subsection{Matching Unconditional Causal Light-Cone Lower Bound}
+\label{sec:staircase-lightcone}
+
+We close this section with a self-contained (and Lean-formalized) proof of the standard causal light-cone depth lower bound~\cite{BravyiHastingsVerstraete2006,BravyiKonig2013,BrownFawzi2013,AharonovTouati2018,AnshuNirkhe2022,WillsLinZhangHsieh2026,ZhuLinZhengWang2026}, showing that $\Theta(\log N)$ depth is optimal up to constant factors among \emph{all} measurement-free two-qubit unitary encoders, Clifford or non-Clifford.
+
+\begin{proposition}[Causal Light-Cone Depth Lower Bound]
+\label{prop:lean-R2}
+Let $\mathcal{Q} = \LP_G(H_1, H_2)$ have $K \ge 1$ and exact distances $d_X, d_Z \ge 1$. Then every depth-$t$ zero-workspace two-qubit unitary circuit $V$ (built from arbitrary single-qubit $U(2)$ and pairwise-disjoint two-qubit $U(4)$ gates) encoding $\mathcal{C}(\mathcal{Q})$ satisfies
+\begin{equation}
+\label{eq:lean-lightcone}
+\min(d_X, d_Z) \le 2^t, \qquad \log_2 \min(d_X, d_Z) \le t.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix a logical input wire $q_0 \in L_{\mathrm{in}}$ and let $A \subseteq [N]$ be its forward causal light cone through $V$. Single-qubit $U(2)$ gates never enlarge operator support, and each parallel layer of disjoint two-qubit $U(4)$ gates at most doubles it; by induction on $t = \operatorname{depth}(V)$, $|A| \le 2^t$, and the Heisenberg-evolved operator $E := V Z_{q_0} V^\dagger$ lies in the complex linear span of Pauli operators $Z(b) X(a)$ with $\supp(a), \supp(b) \subseteq A$.
+
+Suppose for contradiction that $2^t < \min(d_X, d_Z)$, so $|A| < d_X$ and $|A| < d_Z$. We show that every Pauli $P = Z(b) X(a)$ supported inside $A$ has the \emph{same} expectation value $\langle \phi | P | \phi \rangle$ on every normalized code state $|\phi\rangle \in \mathcal{C}(\mathcal{Q})$:
+\begin{itemize}
+\item If $\partial_1(a) = 0$ and $\partial_2^{\mathsf{T}}(b) = 0$, then $|a|, |b| \le |A| < d_X, d_Z$ rule out nontrivial cycles and cocycles, forcing $a \in \im\partial_2$ and $b \in \im\partial_1^{\mathsf{T}}$. Hence $X(a)|\phi\rangle = |\phi\rangle$ and $Z(b)|\phi\rangle = |\phi\rangle$, giving $\langle \phi | Z(b) X(a) | \phi \rangle = \langle \phi | \phi \rangle = 1$.
+\item If $\partial_1(a) \neq 0$, pick a nonzero entry $(i, j, g) \in \supp(\partial_1(a))$ and form the single-cell $Z$-stabilizer $z_c := \partial_1^{\mathsf{T}}(e_{i, j, g})$. By cyclic-trace adjointness (Proposition~\ref{prop:lean-R1}(2)), $z_c \cdot a = e_{i, j, g} \cdot \partial_1(a) = 1$, so $Z(z_c)$ anticommutes with $X(a)$ while commuting with $Z(b)$ and fixing $|\phi\rangle$. Thus
+\begin{align*}
+\langle \phi | P | \phi \rangle
+&= \langle Z(z_c)\phi | P | \phi \rangle
+ = \langle \phi | Z(z_c) P | \phi \rangle \\
+&= -\langle \phi | P Z(z_c) | \phi \rangle
+ = -\langle \phi | P | \phi \rangle,
+\end{align*}
+forcing $\langle \phi | P | \phi \rangle = 0$.
+\item Symmetrically, if $\partial_1(a) = 0$ and $\partial_2^{\mathsf{T}}(b) \neq 0$, pick $(i, j, g) \in \supp(\partial_2^{\mathsf{T}}(b))$ and set $x_c := \partial_2(e_{i, j, g})$; then $b \cdot x_c = 1$, so $X(x_c)$ anticommutes with $Z(b)$ while commuting with $X(a)$ and fixing $|\phi\rangle$, again forcing $\langle \phi | P | \phi \rangle = -\langle \phi | P | \phi \rangle = 0$.
+\end{itemize}
+By linearity, $\langle \phi | E | \phi \rangle$ is constant across all normalized $|\phi\rangle \in \mathcal{C}(\mathcal{Q})$. Yet on the orthogonal encoded basis states $|\overline{0}\rangle := V(|0^K\rangle \otimes |0^{N-K}\rangle)$ and $|\overline{1}\rangle := V(|e_{q_0}\rangle \otimes |0^{N-K}\rangle)$ (where $e_{q_0}$ sets only wire $q_0$ to $1$), isometry of $V$ gives $\langle \overline{0} | E | \overline{0} \rangle = +1 \neq -1 = \langle \overline{1} | E | \overline{1} \rangle$, a contradiction. Therefore $\min(d_X, d_Z) \le 2^t$, and taking $\log_2$ gives~\eqref{eq:lean-lightcone}. (The same argument extends immediately to $n_{\mathrm{anc}} \ge 0$ auxiliary workspace qubits disentangled at output: linearity forces their final state $|\phi_0\rangle$ to be independent of $|\psi\rangle$, and projecting $E$ onto $\langle \phi_0 | \cdot | \phi_0 \rangle$ gives the identical bound.)
+\end{proof}

@@ -1,0 +1,163 @@
+% =============================================================================
+% main.tex — Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance
+% Target venue: PRX Quantum (REVTeX 4.2 two-column)
+% =============================================================================
+\documentclass[aps,prx,twocolumn,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+
+% --- Theorem Environments (section-numbered for clean cross-referencing) ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Principal top-level Theorems 1--5 (unnumbered by section, matching Sec. I.B)
+\newtheorem{maintheorem}{Theorem}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Consistent Mathematical Notation ---
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\CSS}{\mathrm{CSS}}
+\newcommand{\Stab}{\mathrm{Stab}}
+\newcommand{\Cay}{\mathrm{Cay}}
+\newcommand{\Comb}{\mathrm{Comb}}
+\newcommand{\CNOT}{\mathrm{CNOT}}
+\newcommand{\CX}{\mathrm{CX}}
+\newcommand{\BL}{\mathbb{B}_L}
+\newcommand{\BR}{\mathbb{B}_R}
+\newcommand{\Rpyr}{R_{\mathrm{pyr}}}
+\newcommand{\bt}{\beta_{\mathrm{2D}}}
+\newcommand{\Cpre}{C_{\mathrm{pre}}}
+\newcommand{\Ttwo}{T_2}
+\newcommand{\TCl}{T_{\mathrm{Cl}}}
+\newcommand{\Gtot}{G_{\mathrm{tot}}}
+\newcommand{\CodeLPS}{\mathcal{Q}_{\mathrm{LPS}}}
+\newcommand{\RedCodeLPS}{\mathcal{C}_{\mathrm{LPS}}}
+\newcommand{\ConeFive}{\mathsf{Cone}_5}
+\newcommand{\ConeFiveSimp}{\mathsf{Cone}_5^{\mathrm{simp}}}
+\newcommand{\Xsimp}{\mathcal{X}_{\mathrm{simp}}}
+\newcommand{\Lyap}{\Phi}
+\newcommand{\clos}{\mathrm{clos}}
+
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\Tr}{Tr}
+
+\newcommand{\ham}[1]{|#1|}
+\newcommand{\vtx}[1]{\|#1\|_{\mathrm{vtx}}}
+\newcommand{\repX}[1]{\|#1\|_{G_B}}
+\newcommand{\repY}[1]{\|#1\|_{H_A^{(1)}}}
+\newcommand{\rowwt}[1]{|#1|_{\mathrm{row},\max}}
+\newcommand{\colwt}[1]{|#1|_{\mathrm{col},\max}}
+
+% Slight tolerance to prevent tiny two-column overfulls while keeping crisp typography
+\emergencystretch=1.2em
+
+% Prevent medium-sized tables from being flushed onto solo float pages
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+% Harmonize REVTeX 4.2 widetext column-breaker padding across the entire manuscript
+\makeatletter
+\renewenvironment{widetext@grid}{%
+  \par\ignorespaces
+  \setbox\widetext@top\vbox{%
+   \hb@xt@\hsize{%
+    \leaders\hrule\hfil
+    \vrule\@height6\p@
+   }%
+  }%
+  \setbox\widetext@bot\hb@xt@\hsize{%
+    \vrule\@depth6\p@
+    \leaders\hrule\hfil
+  }%
+  \onecolumngrid
+  \vskip14\p@
+  \dimen@\ht\widetext@top\advance\dimen@\dp\widetext@top
+  \cleaders\box\widetext@top\vskip\dimen@
+  \vskip8\p@
+  \prep@math@patch
+}{%
+  \par
+  \vskip8\p@
+  \setbox\widetext@bot\vbox{%
+   \hb@xt@\hsize{\hfil\box\widetext@bot}%
+  }%
+  \dimen@\ht\widetext@bot\advance\dimen@\dp\widetext@bot
+  \cleaders\box\widetext@bot\vskip\dimen@
+  \vskip12\p@
+  \twocolumngrid\global\@ignoretrue
+  \@endpetrue
+}%
+\makeatother
+
+\begin{document}
+
+\title{Linear-Size, Logarithmic-Depth qLDPC Codes with Almost-Linear Distance}
+
+\author{Samuel Bevins}
+\affiliation{Department of Physics, William \& Mary}
+
+\author{Yunus Bidav}
+\affiliation{Independent Researcher}
+
+\date{\today}
+
+\begin{abstract}
+Encoding an unknown quantum state into an error-correcting code quickly, using only unitary gates and no extra workspace qubits, is hard once the code must have constant rate, low check weight, and large distance. We construct explicit quantum low-density parity-check (qLDPC) codes on $n$ physical qubits with constant rate, distance $\Theta(n/\log_2^2 n)$, check weight at most $5$, and qubit degree at most $6$, encoded in place with optimal depth $\Theta(\log n)$ and linear gate count $O(n)$. Our construction stacks sparse expander graphs into an upper-bidiagonal staircase that eliminates with zero fill-in, then applies a local cone reduction that shrinks every check to weight $5$ in constant extra depth (and also reduces the recent linear-distance encoders of Zhu \textit{et al.} to weight $5$). Conversely, we prove that every constant-degree zero-fill-in staircase code has distance at most $O(n/\log n)$, showing why linear distance requires departing from staircase elimination. The core algebraic, encoder, and distance theorem is verified in Lean~4 across three independent typecheckers modulo one explicit expander hypothesis; the Ramanujan instantiation and weight-$5$ reduction are backed by analytic proofs and deterministic Python checks.
+\end{abstract}
+
+\maketitle
+
+\input{sections/sec01_intro}
+\input{sections/sec02_staircase_encoder}
+\input{sections/sec03_lossless_distance}
+\input{sections/sec04_lps_instantiation}
+\input{sections/sec05_cone5_reduction}
+\input{sections/sec06_impossibility}
+\input{sections/sec07_lean_verification}
+\input{sections/sec08_discussion}
+
+\appendix
+\input{appendices/appA_lps_pe}
+\input{appendices/appB_explicit_primes}
+\input{appendices/appC_benchmarks_repro}
+
+\clearpage
+\bibliography{references}
+
+\end{document}

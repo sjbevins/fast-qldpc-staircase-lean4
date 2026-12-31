@@ -1,0 +1,103 @@
+% =============================================================================
+% figures/styles.tex — Shared publication TikZ/PGFPlots visual language
+% White background, grayscale-safe Navy/Crimson/Teal semantic accents paired
+% with redundant dash patterns and marker shapes.
+% =============================================================================
+\makeatletter
+\@ifundefined{FigStylesLoaded}{%
+\gdef\FigStylesLoaded{1}%
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{bm}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns,
+  positioning,shapes.geometric,fit,backgrounds}
+\pgfplotsset{compat=1.18}
+
+\definecolor{Ink}{RGB}{20,20,22}
+\definecolor{InkGray}{RGB}{88,92,98}
+\definecolor{RuleGray}{RGB}{160,164,170}
+\definecolor{ShadeA}{RGB}{236,238,241}
+\definecolor{ShadeB}{RGB}{214,218,224}
+\definecolor{ShadeC}{RGB}{178,184,192}
+\definecolor{Navy}{RGB}{28,62,112}
+\definecolor{Crimson}{RGB}{150,34,44}
+\definecolor{Teal}{RGB}{30,104,100}
+\colorlet{NavyTint}{Navy!10!white}
+\colorlet{CrimsonTint}{Crimson!9!white}
+\colorlet{TealTint}{Teal!11!white}
+
+\providecommand{\F}{\mathbb{F}}
+\providecommand{\vtx}[1]{\lvert #1\rvert_{\mathrm{vtx}}}
+\providecommand{\ham}[1]{\lvert #1\rvert_{H}}
+\providecommand{\Rpyr}{R_{\mathrm{pyr}}}
+\providecommand{\bt}{\beta_{\mathrm{2D}}}
+\providecommand{\PSL}{\mathrm{PSL}}
+\providecommand{\Cay}{\mathrm{Cay}}
+\providecommand{\Xsimp}{\mathcal{X}_{\mathrm{simp}}}
+\providecommand{\Cpre}{C_{\mathrm{pre}}}
+\providecommand{\panel}[1]{\textbf{(#1)}}
+\providecommand{\CX}{\mathrm{CX}}
+
+\tikzset{
+  pub/.style={line cap=round, line join=round, font=\small, >={Stealth[length=5pt,width=3.6pt]}},
+  hair/.style={line width=0.35pt, draw=RuleGray},
+  thinl/.style={line width=0.55pt, draw=Ink},
+  medl/.style={line width=0.80pt, draw=Ink},
+  boldl/.style={line width=1.20pt, draw=Ink},
+  ledge/.style={line width=0.95pt, draw=Navy},
+  redge/.style={line width=0.95pt, draw=Crimson, dash pattern=on 3.2pt off 1.8pt},
+  tedge/.style={line width=0.95pt, draw=Teal, dash pattern=on 5pt off 1.5pt on 1pt off 1.5pt},
+  garrow/.style={->, line width=0.75pt, draw=Ink},
+  larrow/.style={->, line width=0.95pt, draw=Navy},
+  rarrow/.style={->, line width=0.95pt, draw=Crimson, dash pattern=on 3.2pt off 1.8pt},
+  tarrow/.style={->, line width=0.95pt, draw=Teal},
+  q00/.style={rectangle, draw=Ink, fill=Navy, minimum size=5.4pt, inner sep=0pt, line width=0.5pt},
+  q11/.style={circle, draw=Teal, fill=white, minimum size=6pt, inner sep=0pt, line width=1.0pt},
+  x01/.style={diamond, draw=Navy, fill=white, minimum size=7.4pt, inner sep=0pt, line width=0.9pt},
+  z10/.style={regular polygon, regular polygon sides=3, draw=Ink, fill=Crimson, minimum size=7.6pt, inner sep=0pt, line width=0.5pt},
+  gnode/.style={circle, draw=Ink, fill=white, minimum size=5.2pt, inner sep=0pt, line width=0.7pt},
+  bnode/.style={circle, draw=Ink, fill=Ink, minimum size=4.6pt, inner sep=0pt},
+  cnode/.style={rectangle, draw=Ink, fill=white, minimum size=5.4pt, inner sep=0pt, line width=0.7pt},
+  blk/.style={draw=Ink, fill=white, line width=0.6pt},
+  blkg/.style={draw=Ink, fill=ShadeA, line width=0.6pt},
+  blkd/.style={draw=Ink, fill=ShadeB, line width=0.6pt},
+  blkn/.style={draw=Navy, fill=NavyTint, line width=0.7pt},
+  blkr/.style={draw=Crimson, fill=CrimsonTint, line width=0.7pt},
+  blkt/.style={draw=Teal, fill=TealTint, line width=0.7pt},
+  qw/.style={line width=0.60pt, draw=Ink},
+  qgate/.style={rectangle, draw=Ink, fill=white, minimum width=14pt, minimum height=12pt,
+                inner sep=1.6pt, line width=0.7pt, font=\footnotesize},
+  brace/.style={decorate, decoration={brace, amplitude=4pt}, line width=0.6pt, draw=InkGray},
+  mbrace/.style={decorate, decoration={brace, mirror, amplitude=4pt}, line width=0.6pt, draw=InkGray},
+  lbl/.style={font=\small, text=Ink, inner sep=1.5pt},
+  slbl/.style={font=\footnotesize, text=Ink, inner sep=1.2pt},
+  glbl/.style={font=\footnotesize, text=InkGray, inner sep=1.2pt},
+}
+
+\newcommand{\cnot}[4][Ink]{%
+  \draw[#1, line width=0.65pt] (#2,#3) -- (#2,#4);
+  \fill[#1] (#2,#3) circle (1.55pt);
+  \draw[#1, line width=0.65pt, fill=white] (#2,#4) circle (3.1pt);
+  \draw[#1, line width=0.65pt] ($(#2,#4)+(-3.1pt,0)$) -- ($(#2,#4)+(3.1pt,0)$)
+                               ($(#2,#4)+(0,-3.1pt)$) -- ($(#2,#4)+(0,3.1pt)$);
+}
+
+\pgfplotsset{
+  pubaxis/.style={
+    axis lines=box,
+    axis line style={draw=Ink, line width=0.65pt},
+    tick style={draw=Ink, line width=0.5pt},
+    major tick length=3.2pt, minor tick length=1.8pt,
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    grid=major, major grid style={draw=black!10, line width=0.3pt},
+    legend style={draw=Ink!55, fill=white, line width=0.4pt, font=\footnotesize,
+                  inner sep=2.5pt, cells={anchor=west}},
+    legend cell align=left,
+  }
+}
+}{}
+\makeatother

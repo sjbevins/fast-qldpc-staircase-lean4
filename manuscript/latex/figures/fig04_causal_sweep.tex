@@ -1,0 +1,194 @@
+% Fig. 4: Anti-diagonal causal sweep, descriptive commutative cleaning square (tikz-cd),
+% and legible quantitative semilog row-weight bound (R_0 = 24, beta_2D = 2)
+\documentclass[border=6pt]{standalone}
+\input{styles.tex}
+\usetikzlibrary{cd}
+\begin{document}
+\begin{tikzpicture}[pub]
+\tikzset{
+  cell/.style={draw=Ink!55, line width=0.45pt, fill=white},
+  cellb/.style={draw=Ink!60, line width=0.50pt, fill=ShadeA},
+  cellact/.style={draw=Navy, line width=1.10pt, fill=NavyTint},
+  sparrow/.style={-{Stealth[length=4.4pt,width=3.0pt]}, line width=1.05pt, draw=Crimson},
+  sparrowd/.style={-{Stealth[length=4.4pt,width=3.0pt]}, line width=0.90pt, draw=Navy, densely dashed},
+}
+
+% =============================================================== (a) ======
+\node[anchor=north west, inner sep=0pt] at (0,9.08) {\panel{a}\; Anti-diagonal homological sweep ($D{=}5$)};
+
+\def\cw{1.06}
+\def\ch{0.96}
+\begin{scope}[shift={(0.98,2.04)}]
+  % Restrained grid: ShadeA only on p=0 and r=0, NavyTint only on active cell (3,3)
+  \foreach \r in {0,...,5} {
+    \foreach \p in {0,...,5} {
+      \ifnum\p=0
+        \draw[cellb] ({\r*\cw},{\p*\ch}) rectangle ({(\r+1)*\cw},{(\p+1)*\ch});
+      \else
+        \ifnum\r=0
+          \draw[cellb] ({\r*\cw},{\p*\ch}) rectangle ({(\r+1)*\cw},{(\p+1)*\ch});
+        \else
+          \draw[cell] ({\r*\cw},{\p*\ch}) rectangle ({(\r+1)*\cw},{(\p+1)*\ch});
+        \fi
+      \fi
+    }
+  }
+
+  % Active cell (p=3, r=3)
+  \draw[cellact] ({3*\cw},{3*\ch}) rectangle ({4*\cw},{4*\ch});
+
+  % Row p=0 fixed boundary
+  \foreach \r in {0,...,5} {
+    \node[slbl, text=InkGray] at ({(\r+0.5)*\cw},{0.5*\ch}) {$X_{0,\r}$};
+  }
+  % Column r=0 1D boundary (strictly centered)
+  \foreach \p in {1,...,4} {
+    \node[slbl, text=Ink] at ({0.5*\cw},{(\p+0.5)*\ch}) {$X'_{\p,0}$};
+  }
+  \node[font=\scriptsize, text=Navy] at ({0.5*\cw},{5.5*\ch}) {$X'_{5,0}{=}0$};
+
+  % Interior diagonal labels (dead-centered)
+  \foreach \p in {1,...,5} {
+    \foreach \r in {1,...,5} {
+      \pgfmathtruncatemacro{\sval}{\p + 5 - \r}
+      \ifnum\p=3
+        \ifnum\r=3
+          \node[slbl, text=Navy] at ({3.5*\cw},{3.65*\ch}) {$s{=}5$};
+          \node[font=\scriptsize, text=Navy] at ({3.5*\cw},{3.31*\ch}) {$(p,r)$};
+        \else
+          \node[slbl, text=Ink] at ({(\r+0.5)*\cw},{(\p+0.5)*\ch}) {$s{=}\sval$};
+        \fi
+      \else
+        \ifnum\p=5
+          \node[slbl, text=Navy] at ({(\r+0.5)*\cw},{(\p+0.67)*\ch}) {$s{=}\sval$};
+          \node[font=\scriptsize, text=Navy] at ({(\r+0.5)*\cw},{(\p+0.26)*\ch}) {$X'_{5,\r}{=}0$};
+        \else
+          \node[slbl, text=Ink] at ({(\r+0.5)*\cw},{(\p+0.5)*\ch}) {$s{=}\sval$};
+        \fi
+      \fi
+    }
+  }
+
+  % Crisp structural borders (bold Navy line separates top slice p=5)
+  \draw[boldl] (0,0) rectangle ({6*\cw},{6*\ch});
+  \draw[medl] ({1*\cw},0) -- ({1*\cw},{6*\ch});
+  \draw[medl] (0,{1*\ch}) -- ({6*\cw},{1*\ch});
+  \draw[Navy, line width=1.15pt] (0,{5*\ch}) -- ({6*\cw},{5*\ch});
+
+  % Four symmetric border-straddling arrows around (3,3)
+  \draw[sparrow]  ({3.18*\cw},{3.50*\ch}) -- ({2.82*\cw},{3.50*\ch});
+  \draw[sparrow]  ({3.50*\cw},{3.84*\ch}) -- ({3.50*\cw},{4.28*\ch});
+  \draw[sparrowd] ({4.18*\cw},{3.50*\ch}) -- ({3.82*\cw},{3.50*\ch});
+  \draw[sparrowd] ({3.50*\cw},{2.72*\ch}) -- ({3.50*\cw},{3.14*\ch});
+
+  % Sweep direction arrow cleanly outside grid
+  \draw[-{Stealth[length=4.8pt,width=3.2pt]}, line width=0.95pt, draw=Ink]
+    ({6*\cw+0.32},{1.30*\ch}) -- ({6*\cw+0.32},{5.25*\ch});
+  \node[font=\scriptsize, text=Ink, rotate=90, anchor=north]
+    at ({6*\cw+0.42},{3.28*\ch}) {sweep $s = 1 \to 9$};
+
+  % Axis indices & labels
+  \foreach \r in {0,...,5} {
+    \node[slbl, anchor=north] at ({(\r+0.5)*\cw},-0.10) {$r{=}\r$};
+  }
+  \foreach \p in {0,...,5} {
+    \node[slbl, anchor=east] at (-0.10,{(\p+0.5)*\ch}) {$p{=}\p$};
+  }
+  \node[slbl, text=InkGray, anchor=north] at ({3*\cw},-0.52) {column slice $r$};
+  \node[slbl, text=InkGray, rotate=90, anchor=south] at (-0.78,{3*\ch}) {row slice $p$};
+
+  \node[slbl, text=Navy, anchor=south] at ({3*\cw},{6*\ch+0.16})
+    {top slice $p{=}D$: $X'_{D,\cdot}=0 \Rightarrow (X,Y)\in\operatorname{im}(\partial_2)$};
+\end{scope}
+
+% Generously spaced 2-row legend below (a) (>= 0.50 cm below "column slice r")
+\begin{scope}[shift={(0.12,0.52)}]
+  \fill[ShadeA] (0,0) rectangle (0.30,0.19); \draw[thinl] (0,0) rectangle (0.30,0.19);
+  \node[slbl, anchor=west] at (0.37,0.095) {boundary ($p{=}0$, $r{=}0$)};
+  \fill[NavyTint] (4.24,0) rectangle (4.54,0.19); \draw[Navy, line width=0.8pt] (4.24,0) rectangle (4.54,0.19);
+  \node[slbl, anchor=west] at (4.61,0.095) {active cell $(p,r)$};
+  \draw[sparrow] (0,-0.36) -- (0.48,-0.36);
+  \node[slbl, anchor=west] at (0.55,-0.36) {spillover $+Z_{p,r}$ ($s{\to}s{+}1$)};
+  \draw[sparrowd] (4.24,-0.36) -- (4.72,-0.36);
+  \node[slbl, anchor=west] at (4.79,-0.36) {cleaned input ($s{-}1{\to}s$)};
+\end{scope}
+
+% Vertical divider
+\draw[hair] (8.38,0.04) -- (8.38,9.08);
+
+% =============================================================== (b) ======
+\node[anchor=north west, inner sep=0pt] at (8.72,9.08) {\panel{b}\; Syndrome-preserving local cleaning on $(p,r)$};
+
+\node[anchor=center] at (12.54,7.14) {%
+\begin{tikzcd}[row sep=2.55em, column sep=3.45em, font=\footnotesize,
+  every arrow/.append style={-{Stealth[length=4.2pt,width=2.8pt]}, line width=0.72pt, draw=Ink}]
+  (X_{p,r}^{\mathrm{pre}},\, Y_{p,r}^{\mathrm{pre}})
+    \arrow[r, draw=Navy, "{+\,(Z_{p,r} M_r^{(2)},\, M_p^{(1)} Z_{p,r})}"{yshift=4pt}, text=Navy]
+    \arrow[d, "{\partial_1^{\mathrm{loc}}}"']
+  & (X'_{p,r},\, Y'_{p,r})
+    \arrow[d, "{\substack{\partial_1^{\mathrm{loc}}:\;(X,Y)\\\mapsto M_p^{(1)}X{+}YM_r^{(2)}}}"] \\
+  S_{p,r}
+    \arrow[r, equal, "{\text{same syndrome}}"{yshift=3.5pt}]
+  & X'_{p-1,r} + Y'_{p,r+1}
+\end{tikzcd}};
+
+% Clear 2-line quantitative summary directly beneath commutative square
+\node[anchor=center, font=\footnotesize, text=Ink, align=left] at (12.66,5.26)
+  {\textbf{Contraction:}\; $\|(X'_{p,r}, Y'_{p,r})\| \le \bt^{-1}\,\|S_{p,r}\|$\\[5.0pt]
+   \textbf{Spillover} (to $(p,r{-}1),\,(p{+}1,r)$):\\[1.5pt]
+   \hspace*{1.2em}$\|Z_{p,r}\| \le \tfrac{\eta}{2}\bigl(\|(X^{\mathrm{pre}}, Y^{\mathrm{pre}})\|+\|(X', Y')\|\bigr)$};
+
+\draw[hair] (8.72,4.56) -- (16.72,4.56);
+
+% =============================================================== (c) ======
+\node[anchor=north west, inner sep=0pt] at (8.72,4.34) {\panel{c}\; Quantitative row-weight bound ($R_0{=}24,\,\bt{=}2$)};
+
+\begin{scope}[shift={(10.02,0.68)}]
+  \begin{semilogyaxis}[
+    pubaxis,
+    width=6.20cm,
+    height=3.14cm,
+    scale only axis,
+    xmin=-0.38, xmax=5.38,
+    ymin=0.26, ymax=46,
+    xtick={0,1,2,3,4,5},
+    ytick={0.5,1,2,4,8,16,32},
+    yticklabels={0.5,1,2,4,8,16,32},
+    log ticks with fixed point,
+    xlabel={Row slice $p$},
+    ylabel={Bound $\bt^{-p} R_0$},
+    xlabel shift=-1pt,
+    ylabel shift=-2pt,
+    grid=major,
+    grid style={Ink!10, line width=0.35pt},
+    minor tick num=0,
+  ]
+    % Shaded forbidden integer region (< 1 forces R_p = 0)
+    \fill[ShadeA!85] (axis cs:-0.38,0.26) rectangle (axis cs:5.38,1.0);
+    \draw[Crimson, densely dashed, line width=0.85pt] (axis cs:-0.38,1.0) -- (axis cs:5.38,1.0);
+    \node[font=\footnotesize, text=Crimson, anchor=south west] at (axis cs:-0.26,1.15)
+      {Weight-$1$ threshold};
+    \node[font=\footnotesize, text=Ink, anchor=west] at (axis cs:-0.26,0.44)
+      {Below $1$: integer weight $= 0$};
+
+    % Exact geometric sequence R_p <= 24 * 2^{-p}
+    \addplot[Navy, solid, line width=1.20pt,
+             mark=square*, mark size=1.9pt, mark options={solid, fill=Navy, draw=Navy}]
+      coordinates {(0,24) (1,12) (2,6) (3,3) (4,1.5)};
+    \addplot[Navy, densely dashed, line width=1.00pt, forget plot]
+      coordinates {(4,1.5) (5,0.75)};
+    \addplot[only marks, mark=o, mark size=2.3pt,
+             mark options={solid, line width=1.05pt, fill=white, draw=Crimson}, forget plot]
+      coordinates {(5,0.75)};
+
+    % Legible R_5 = 0 callout cleanly above the threshold with subtle leader line
+    \draw[Crimson, line width=0.55pt] (axis cs:5.0,0.88) -- (axis cs:5.0,1.28);
+    \node[font=\footnotesize\bfseries, text=Crimson, anchor=south] at (axis cs:4.96,1.30)
+      {$R_5{=}0$};
+    \node[font=\footnotesize, text=Navy, anchor=north east] at (axis cs:5.24,37)
+      {$\bt^{-p} R_0 = 24 \cdot 2^{-p}$};
+  \end{semilogyaxis}
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

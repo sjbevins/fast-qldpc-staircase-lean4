@@ -1,0 +1,205 @@
+% =============================================================================
+% sections/sec01_intro.tex — Section I: Introduction and Principal Results
+% =============================================================================
+\section{Introduction and Principal Results}
+\label{sec:intro}
+
+\subsection{The Encoding--Locality--Distance Frontier}
+\label{sec:intro-frontier}
+
+Quantum low-density parity-check (qLDPC) codes overcome the vanishing rate of two-dimensional topological memories~\cite{Kitaev2003,BravyiTerhal2009,BravyiPoulinTerhal2010} by encoding $k = \Theta(n)$ logical qubits into $n$ physical qubits using constant-weight checks and constant qubit degrees. Geometrically, a Calderbank--Shor--Steane (CSS) code is a three-term binary chain complex
+\[
+C_2 \xrightarrow{\;\partial_2\;} C_1 \xrightarrow{\;\partial_1\;} C_0
+\qquad (\partial_1 \partial_2 = 0 \bmod 2),
+\]
+where basis elements of $C_2$, $C_1$, and $C_0$ represent $X$-stabilizer checks, physical qubits, and $Z$-stabilizer checks, respectively. The logical $X$-operators are nontrivial \emph{homology classes} $H_1 = \ker\partial_1 / \im\partial_2$, the logical $Z$-operators are nontrivial \emph{cohomology classes} $H^1 = \ker\partial_2^{\mathsf{T}} / \im\partial_1^{\mathsf{T}}$, the logical dimension is $k = \dim_{\Ftwo} H_1 = \dim_{\Ftwo} H^1$, and the CSS distances $(d_X, d_Z)$ are the minimum Hamming weights of nontrivial $1$-cycles and $1$-cocycles. Since 2021, a succession of homological and lifted-product constructions---fiber bundles~\cite{HastingsHaahODonnell2021}, balanced products~\cite{BreuckmannEberhardt2021}, lifted products~\cite{PanteleevKalachev2022_almost,PanteleevKalachev2022_good}, quantum Tanner codes~\cite{LeverrierZemor2022}, lossless-expander products~\cite{LinHsieh2022_lossless,DinurHsiehLinVidick2023}, and iterated homological products~\cite{GolowichGuruswami2025}---delivered asymptotically good qLDPC families with $k = \Theta(n)$, $d = \Theta(n)$, and linear-time decoders.
+
+By contrast, \emph{unitary state encoding}---mapping an arbitrary unknown logical state $|\psi\rangle$ onto its encoded state $|\overline{\psi}\rangle = U_{\mathrm{enc}}(|\psi\rangle \otimes |0\rangle^{\otimes(n-k)})$ without mid-circuit measurements---has remained far harder to optimize. Generic stabilizer compilation via Gaussian elimination takes $O(n^2/\log n)$ gates and $\Theta(n)$ depth~\cite{CleveGottesman1997,AaronsonGottesman2004,PatelMarkovHayes2008,BravyiMaslov2021}. Conversely, shallow random Clifford circuits~\cite{BrownFawzi2013,BrownFawzi2015,AnandGorokhovskyHritzSun2026} and Spielman-style linear-time encoders~\cite{Spielman1996,WillsLinZhangHsieh2026,Zhang2026,BrehmResch2025} achieve $O(\log n)$ depth or $O(n)$ gates only by sacrificing constant check weights (non-LDPC, with check weights growing with $n$ up to $\Theta(n)$). Meanwhile, causal light-cone spreading imposes an unconditional lower bound $2^t \ge d$ on any depth-$t$ two-qubit unitary encoder~\cite{BravyiHastingsVerstraete2006,BravyiKonig2013,BrownFawzi2013,AharonovTouati2018,AnshuNirkhe2022}, so logarithmic depth $t = \Theta(\log n)$ is optimal whenever $d = n^{\Omega(1)}$.
+
+This tension is crystallized in Open Problem~3 of Wills, Lin, Zhang, and Hsieh~\cite{WillsLinZhangHsieh2026} (Problem~\texttt{op\_62c9d73ced040f87} in the QIQC Open Problem Zoo~\cite{QIQCOP_fast_qldpc}):
+\begin{quote}
+\emph{Do there exist constant-rate qLDPC codes with large distance that admit exact measurement-free unitary encoders of logarithmic depth $O(\log n)$ and linear gate count $O(n)$?}
+\end{quote}
+Very recently, Zhu, Lin, Zheng, and Wang~\cite{ZhuLinZhengWang2026} made a major breakthrough on the \emph{depth} axis of this question, constructing asymptotically good quantum Tanner codes ($k = \Theta(n)$, $d = \Theta(n)$) with optimal depth $\Theta(\log n)$ and zero extra ancilla qubits ($n_{\mathrm{anc}} = 0$) via iterated $2$-group extensions and in-block qubit borrowing, at superlinear gate count $n(\log n)^{1/2 + o(1)}$ and large degree-dependent check weights.
+
+Here we resolve the complementary corner of the frontier---exact \emph{linear gate count $O(n)$}, optimal \emph{logarithmic depth $\Theta(\log n)$}, \emph{zero extra workspace $n_{\mathrm{anc}} = 0$}, and \emph{explicit low locality $w_X, w_Z \le 5$, $q_{\mathrm{tot}} \le 6$}. We construct staircase lifted-product qLDPC families with sharp almost-linear distance $\Theta(n/\log_2^2 n)$, show how to lower the check weight of both our codes and Ref.~\cite{ZhuLinZhengWang2026} to $5$ while preserving fast in-place encoding, and identify the exact structural wall ($O(n/\log_2 n)$) that prevents \emph{any} constant-degree zero-fill-in skip-staircase lifted product from achieving linear distance.
+
+\paragraph*{Motivation and origin.}
+The starting point of this project was the low-weight stabilizer framework of Wei, Han, He, Li, and Liu~\cite{WeiHanHeLiLiu2026} (see also Ref.~\cite{WangLiuLiKubicaGu2026}), which studies codes parameterized as $[[n, k, d; w]]$ by check weight $w$ and poses Problem~\texttt{op\_ad474bf3083462b6}~\cite{QIQCOP_weight4} (conjecturing $d = O(\sqrt{n})$ whenever $w \le 4$ and $k \ge 1$). To survey the low-weight landscape more broadly, the authors extended this notation to $[[n, k, d; w, T]]$, tracking the Clifford encoding-depth scaling $T$ (such as $O(1)$, $O(\log n)$, $O(\sqrt{n})$, and $O(n)$) alongside $w$. During an exploratory multi-agent Gemini~4 Neon search steered by the authors along this joint $(w, T)$ frontier, the agent swarm accidentally discovered that upper-bidiagonal staircase lifted-product factors eliminate with zero Gaussian fill-in ($T = \Theta(\log n)$, $O(n)$ gates, $n_{\mathrm{anc}} = 0$, $d = \Theta(n/\log_2^2 n)$) and compose with the three-layer cone $\Xsimp(\Gamma)$ to reach $w \le 5$ in constant extra depth---unexpectedly addressing Problem~\texttt{op\_62c9d73ced040f87}~\cite{WillsLinZhangHsieh2026,QIQCOP_fast_qldpc} while hitting a structural weight-$5$ floor on the weight-$4$ question (Remark~\ref{rem:weight5-floor}). See Section~\ref{sec:lean} and the Acknowledgments for methodology details and human-audit accountability.
+
+\subsection{Main Results}
+\label{sec:intro-results}
+
+Our five main theorems form a coherent picture (throughout, $(N, K)$ denote raw staircase parameters and $(n, k)$ denote weight-$5$ reduced parameters): Theorem~\ref{thm:main-lean} establishes the core almost-linear-distance fast-encodable staircase family; Theorem~\ref{thm:main-cone5} reduces any such family (and Ref.~\cite{ZhuLinZhengWang2026}) down to check weight~$5$; Theorem~\ref{thm:main-lps} removes the modern lossless-expander black box in favor of classical Ramanujan graphs; and Theorems~\ref{thm:main-A1}--\ref{thm:main-A2} explain the exact algebraic limits of Abelian and staircase constructions.
+
+\begin{maintheorem}[Fast-Encodable Almost-Linear-Distance Staircase qLDPC Family]
+\label{thm:main-lean}
+Conditional solely on the explicit free-$\PSL_2(\Fq)$ two-sided lossless vertex expanders of Hsieh, Lubotzky, Mohanty, Reiner, and Zhang~\cite{HLMRZ2025}, there exist universal constants $c_1, c_2, c_3, c_4 > 0$ and $w_0, q_0 \ge 1$ such that for every target size $N_0 \in \mathbb{N}$ there exists a binary CSS lifted-product code $\mathcal{Q} = \LP_G(H_1, H_2)$ on $N \ge \max(N_0, 4)$ physical qubits encoding $K \ge 1$ logical qubits with:
+\begin{enumerate}
+\item \emph{Constant rate:} $N < 13 K$ (equivalently $K/N > 1/13$).
+\item \emph{Sharp almost-linear two-sided distance:}
+\begin{equation}
+\label{eq:thm1-dist}
+c_1\,\frac{N}{\log_2^2 N} \;\le\; d_X(\mathcal{Q}),\, d_Z(\mathcal{Q}) \;\le\; c_2\,\frac{N}{\log_2^2 N},
+\end{equation}
+with both minima explicitly attained on nontrivial cycles and cocycles.
+\item \emph{Bounded LDPC locality:} Every canonical $+1$-sign $X$- and $Z$-stabilizer generator has weight $\le w_0$, and every physical qubit participates in at most $q_0$ generators.
+\item \emph{Logarithmic-depth, linear-size, zero-workspace Clifford encoder:} There exists an explicit measurement-free Clifford circuit $U$ over $\{H, S, \CNOT\}$ acting solely on the $N$ code qubits ($n_{\mathrm{anc}} = 0$ extra ancillae), mapping $|\psi\rangle \otimes |0\rangle^{\otimes(N-K)}$ isometrically and surjectively onto the exact $+1$ CSS code space $\mathcal{C}(\mathcal{Q})$ (hence preserving arbitrary entanglement with any external reference system), with
+\begin{equation}
+\label{eq:thm1-circuit}
+\operatorname{depth}(U) \le c_3 \log_2 N, \qquad \operatorname{gates}(U) \le c_4 N.
+\end{equation}
+\item \emph{Matching unconditional depth lower bound:} Every depth-$t$ zero-workspace two-qubit unitary circuit $V$ (over arbitrary $U(2)/U(4)$ gates, Clifford or non-Clifford) encoding $\mathcal{C}(\mathcal{Q})$ obeys $2^t \ge \min(d_X, d_Z)$ and $t \ge \log_2 \min(d_X, d_Z)$.
+\end{enumerate}
+\end{maintheorem}
+
+Theorem~\ref{thm:main-lean} is verified end-to-end in Lean~4 (Section~\ref{sec:lean}), where six of its seven milestones are unconditional and only the lossless-expander factory~\cite{HLMRZ2025} enters as a single explicit hypothesis. To lower the large constant check weights $(w_0, q_0)$ to hardware-friendly locality without giving up logarithmic depth, linear gate count, zero workspace, or exact $+1$ signs, we apply a modular three-layer cone reduction $\ConeFiveSimp$.
+
+\begin{maintheorem}[Circuit-Preserving Weight-5 Cone Reduction $\ConeFiveSimp$]
+\label{thm:main-cone5}
+Let $\mathcal{D} = \CSS(H_X^{\mathcal{D}}, H_Z^{\mathcal{D}})$ be any proper $N_{\mathcal{D}}$-qubit binary CSS code (all check weights in $[2, \mathfrak{w}_\alpha]$ and all qubit degrees in $[1, \mathfrak{q}_\alpha]$ for $\alpha \in \{X, Z\}$) admitting an exact $n_{\mathrm{anc}} = 0$, $+1$-sign unitary Clifford encoder $U_{\mathcal{D}}$. Then $\mathcal{C} = \ConeFiveSimp(\mathcal{D})$ is a proper binary CSS code on $n$ physical qubits satisfying:
+\begin{enumerate}
+\item \emph{Uniform weight-$5$ locality and tight overhead:} $k(\mathcal{C}) = k(\mathcal{D})$, $w_X, w_Z \le 5$, $q_X, q_Z \le 3$, $q_{\mathrm{tot}} \le 6$, and
+\begin{equation}
+\label{eq:thm2-overhead}
+5 N_{\mathcal{D}} \;\le\; n \;=\; O\!\Bigl(\mathfrak{q}_X \mathfrak{q}_Z\bigl(\mathfrak{w}_X \mathfrak{q}_Z + \mathfrak{w}_Z \mathfrak{q}_X\bigr) N_{\mathcal{D}}\Bigr).
+\end{equation}
+\item \emph{Exact $+1$-sign $n_{\mathrm{anc}} = 0$ encoder preservation:} There is an explicit constant-depth pure-$\CNOT$ unencoder $U_{\mathrm{unenc}}$ of two-qubit ($\CNOT$) depth $\Ttwo(U_{\mathrm{unenc}}) = O(\mathfrak{w}_X \mathfrak{q}_Z + \mathfrak{w}_Z \mathfrak{q}_X + \mathfrak{q}_X \mathfrak{q}_Z)$ and $O_{\mathfrak{w}, \mathfrak{q}}(N_{\mathcal{D}})$ gates whose inverse $U_{\mathrm{red}} = U_{\mathrm{unenc}}^{-1}$ compiles into an exact $n_{\mathrm{anc}} = 0$, $+1$-sign Clifford encoder $U_{\mathrm{enc}}$ for $\mathcal{C}$ with additive constant depth overhead and linear gate overhead.
+\item \emph{Bidirectional distance preservation:} For $\alpha \in \{X, Z\}$ (and $\bar{\alpha} \in \{Z, X\}$),
+\begin{equation}
+\label{eq:thm2-dist}
+\frac{d_\alpha(\mathcal{D})}{\mathfrak{w}_\alpha} \;\le\; d_\alpha(\mathcal{C}) \;\le\; O(\mathfrak{w}_{\bar{\alpha}} \mathfrak{q}_{\alpha} \mathfrak{q}_{\bar{\alpha}})\, d_\alpha(\mathcal{D}),
+\end{equation}
+which simplifies to $O(\mathfrak{w}_{\bar{\alpha}} \mathfrak{q}_{\bar{\alpha}}^2)\, d_\alpha(\mathcal{D})$ when $\mathfrak{q}_X = \mathfrak{q}_Z$.
+\end{enumerate}
+\end{maintheorem}
+
+Applying Theorem~\ref{thm:main-cone5} to Theorem~\ref{thm:main-lean} yields constant-rate CSS codes with $w_X, w_Z \le 5$, $q_X, q_Z \le 3$ ($q_{\mathrm{tot}} \le 6$), distance $\Theta(n/\log_2^2 n)$, depth $\Theta(\log n)$, linear gate count $O(n)$, and $n_{\mathrm{anc}} = 0$. Moreover, Corollary~\ref{cor:zhu-cone5} verifies that Theorem~\ref{thm:main-cone5} applies verbatim to the iterated quantum Tanner family of Zhu \textit{et al.}~\cite{ZhuLinZhengWang2026}, lowering its check weight to $\le 5$ while preserving linear distance, optimal depth $\Theta(\log n)$, and $n_{\mathrm{anc}} = 0$ at $n(\log n)^{1/2+o(1)}$ gates.
+
+To eliminate reliance on the FOCS~2025 lossless vertex expander theorem~\cite{HLMRZ2025} altogether, we also give a self-contained construction from classical Lubotzky--Phillips--Sarnak (LPS) Ramanujan Cayley graphs~\cite{LubotzkyPhillipsSarnak1988} paired with two fixed constant-size local codes.
+
+\begin{maintheorem}[Self-Contained LPS Ramanujan Instantiation]
+\label{thm:main-lps}
+For every sufficiently large prime $p_0 \equiv 1 \pmod{16}$ (with Cayley degree $\Delta_0 := p_0 + 1$ and local dimension $k_0 = (p_0 - 1)/16$), there exist two fixed constant-size binary seed matrices $(H_A^{\mathrm{pyr}}, H_B^{\mathrm{pyr}}) \in (\Ftwo^{k_0 \times 2\Delta_0})^2$ such that for every prime $q \equiv 1 \pmod{4 p_0}$ ($G = \PSL_2(\Fq)$, $\ell = q(q^2 - 1)/2$):
+\begin{enumerate}
+\item \emph{Raw staircase family:} $\CodeLPS = \LP_G(H_1, H_2)$ (with chimney height $L \ge 2$ and pyramid height $\Rpyr = \lceil \log_2 L \rceil$; Sec.~\ref{sec:staircase-elim}) has exact rate $K/N \in (1/13, 2/17]$, sharp distance $d_X, d_Z = \Theta_{\Delta_0}(N/\log_2^2 N)$, and an exact $n_{\mathrm{anc}} = 0$, $+1$-sign Clifford encoder of depth $\le 1 + 2 k_0 \Delta_0(L + 2\Rpyr) = O_{\Delta_0}(\log N)$ and gate count $< (2 k_0 \Delta_0 + \frac{1}{2}) N$.
+\item \emph{Weight-$5$ family and linear-time generation:} Composing with $\ConeFiveSimp$ produces $\RedCodeLPS$ with $w_X, w_Z \le 5$, $q_X, q_Z \le 3$, $q_{\mathrm{tot}} \le 6$, rate $\Omega(\Delta_0^{-8})$, distance $\Theta_{\Delta_0}(n/\log_2^2 n)$, depth $\Theta_{\Delta_0}(\log n)$, gate count $O_{\Delta_0}(n)$, and $n_{\mathrm{anc}} = 0$. Given the fixed seed, both codes and their encoders compile deterministically in $O_{\Delta_0}(n)$ word-RAM operations.
+\item \emph{Explicit-prime certification:} Appendix~\ref{app:explicit-primes} (Theorem~B.1) certifies the construction explicitly with zero floating-point arithmetic across six Pratt-certified primes down to $p_0 = 342{,}000{,}097$.
+\end{enumerate}
+\end{maintheorem}
+
+Finally, two short structural theorems explain \emph{why} our groups must be non-Abelian and \emph{why} staircase elimination cannot cross into linear distance:
+
+\begin{maintheorem}[Abelian-Lift Width Barrier (A1)]
+\label{thm:main-A1}
+Let $G$ be any finite Abelian group of order $\ell$, and let $\mathcal{G}^\sigma$ be any $\Delta_0$-regular $G$-lift of a bipartite base multigraph on $v_0 + v_0$ vertices. By the character-pigeonhole barrier of Lubotzky and Weiss~\cite{LubotzkyWeiss1993}, for every integer $m \ge 3$, whenever $\ell > m^{v_0 \Delta_0}$, the biadjacency matrix $A_{\mathcal{G}^\sigma}$ has a nontrivial singular value $\sigma > \Delta_0 \cos(2\pi/m)$. Consequently, in any constant-rate Abelian chimney--pyramid cascade with chimney depth $L = \Omega(\log \ell)$ (forced by Proposition~\ref{prop:lean-R2} whenever $d = \ell^{\Omega(1)}$) and isolated replicated top pyramid leaves of width $u = k_0 v_0$ (so $d \le k_0 v_0 \ell + 1$), enforcing $\sigma_2(A_{\mathcal{G}^\sigma}) \le 0.8 \Delta_0$ requires $v_0 \ge (\log_{10} \ell)/\Delta_0$ and caps distance at $d = O_{\Delta_0}(n/\log^3 n)$.
+\end{maintheorem}
+
+\begin{maintheorem}[Universal Skip-Staircase Distance Ceiling (A2)]
+\label{thm:main-A2}
+Let $G$ be \emph{any} finite group of order $\ell \ge 1$, and let $H_1, H_2$ be \emph{any} zero-fill-in skip-staircase matrices (upper-triangular staircases allowing long-range off-diagonal blocks) over $\Ftwo[G]$ of depths $D_1, D_2 \ge 0$ with $D_{\max} := \max(D_1, D_2) \ge 1$, positive slice widths ($K \ge 1$), and per-shear maximum binary row/column degree $\Delta(\mathbf{N}_p^{(s)}) \le \Delta_{\max}$ ($\Delta_{\max} \ge 1$; Sec.~\ref{sec:imp-A2}). Then $\mathcal{Q} = \LP_G(H_1, H_2)$ of blocklength $N \ge 2$ satisfies
+\begin{widetext}
+\begin{equation}
+\label{eq:thm5-ceiling}
+d(\mathcal{Q}) \;\le\; \min\!\left(\frac{N}{D_{\max} + 1},\; 2^{1 + 2\Delta_{\max} D_{\max}}\right) \;\le\; \frac{4 \Delta_{\max} N}{\log_2 N}.
+\end{equation}
+\end{widetext}
+\end{maintheorem}
+
+\subsection{Conceptual Overview: Graph Theory and Homology}
+\label{sec:intro-overview}
+
+Before turning to technical definitions, we summarize the three geometric ideas behind the entire paper.
+
+\paragraph*{1. Zero-fill-in staircase complexes and the chimney--pyramid shape.}
+A lifted-product code $\LP_G(H_1, H_2)$ is the balanced product of two $1$-dimensional $G$-equivariant chain complexes $H_s : C_1^{(s)} \to C_0^{(s)}$ over the binary group algebra $\Ftwo[G]$. To encode it quickly without ancillae, we need to reduce $H_s$ to $[0 \mid I]$ in parallel with zero Gaussian fill-in. Choosing $H_s$ to be \emph{upper-bidiagonal} makes this immediate: each row block connects one slice to the next through a sparse expander map $M_p^{(s)}$ alongside an identity block, so a chain of involutive block shears $E_k^2 = I$ peels off every level in order without creating a single new entry. Because left and right group actions commute, the two factors compile independently via K\"onig's bipartite edge-coloring theorem into a depth-$O(D)$ Clifford circuit.
+
+Why shape the slice widths as a \emph{chimney--pyramid}---a constant-width chimney of height $L$ under a doubling pyramid of height $\Rpyr = \lceil \log_2 L \rceil$? A pure chimney of height $L = \Theta(\log |G|)$ achieves strong distance, yet its rate vanishes as $1/L^2$ because every slice has the same width. Conversely, a pure doubling pyramid keeps constant rate, yet growing width $2^D$ for $D = \Theta(\log |G|)$ makes the blocklength explode relative to $|G|$ and kills distance. Stacking a short doubling pyramid of height $\lceil \log_2 L \rceil$ atop a constant-width chimney of height $L$ captures the best of both worlds: the chimney supplies the $2^{-L}$ contraction needed for distance, while the pyramid concentrates over $1/13$ of all qubits into the single top logical slice $K = n_D^2 |G|$ (with $\ell = |G|$). Because the CNOT count of each shear scales with its slice width, the total gate count telescopes into a geometric series---giving exact linear size $O(N)$ at logarithmic depth $O(D)$.
+
+\paragraph*{2. Homological local cleaning on expander product cells.}
+Proving $d_X \ge T_0$ means showing that every $1$-cycle $(X, Y) \in \ker\partial_1$ of weight below $T_0$ is actually a $2$-boundary $(X, Y) = \partial_2(W)$. Geometrically, $(X, Y)$ lives on the $(D + 1) \times (D + 1)$ grid of Fig.~\ref{fig:staircase}(c), where each cell is the product of two expander graphs---either lossless vertex expanders (Section~\ref{sec:lossless}) or LPS Ramanujan Cayley graphs carrying local Tanner codes (Section~\ref{sec:lps}). On a single cell, adding a local $2$-boundary $\partial_2(Z)$ modifies the cycle without changing its homology class. Greedily applying single-vertex boundary flips shrinks the cell's support until it hits a local minimum whose surviving weight is paid for by a much larger boundary syndrome, thanks to unique-neighbor expansion and Hall's marriage theorem (in Section~\ref{sec:lossless}) or product expansion and Ramanujan mixing (in Section~\ref{sec:lps}). In Section~\ref{sec:lossless} (verified in Lean~4), applying this local bound directly at every cell of a \emph{globally minimum-weight} nontrivial $1$-cycle avoids sequential spillover tracking altogether: summing across each row halves the row weight ($2 R_p \le R_{p-1}$), forcing $2^D R_D \le R_0 < T_0 \le 2^L \le 2^D$ and hence $X_{D, \cdot} = 0$. In Section~\ref{sec:lps} (the Ramanujan instantiation), sweeping local moves along anti-diagonals pushes spillover strictly forward and contracts row weights via a three-line weighted potential $\Psi_{\bt}$ (Fig.~\ref{fig:causal-sweep}), likewise forcing $X'_{D, \cdot} = 0$. In both cases, inverting the lower-unitriangular staircase pivot then fills the entire cycle with a $2$-chain $W$. Conversely, a single leaf at the top of the doubling pyramid always supports a nontrivial $1$-cycle of weight $O(|G|) = O(N/\log_2^2 N)$, proving the distance scaling is tight.
+
+\paragraph*{3. Contractible cones for weight~$5$ and the staircase ceiling.}
+The expander degree makes the raw check weights $(w_0, q_0)$ large. To shrink them to $5$, $\ConeFiveSimp$ performs two classical topological moves on the CSS chain complex (Section~\ref{sec:cone5}): first, each physical qubit is \emph{thickened} into a small 2D comb-product patch $\mathcal{P}^j$ ($H_1(\mathcal{P}^j) = \Ftwo$) that separates its incident checks onto distinct comb teeth; second, each check's subcubic incidence graph $\Gamma$ is \emph{coned off} by gluing on a contractible three-layer 2-complex $\Xsimp(\Gamma)$ ($H_* = (\Ftwo, 0, 0)$) built from 3-, 4-, and 5-gons. Because $\Xsimp(\Gamma)$ collapses to a single vertex in three discrete-Morse phases (Fig.~\ref{fig:cone5}), its boundary homology is unchanged \emph{and} a constant-depth pure-CNOT circuit peels every cone and patch ancilla directly onto the logical code $\mathcal{D}$ with exact $+1$ signs. Running that unencoder backward wraps any $n_{\mathrm{anc}} = 0$ encoder for $\mathcal{D}$ into a weight-$5$, $n_{\mathrm{anc}} = 0$ encoder for $\mathcal{C}$. Finally, Theorem~\ref{thm:main-A2} reveals why no constant-degree staircase can push past $N/\log_2 N$: splitting the code into $D$ slices forces a nontrivial $1$-cycle to fit inside a single slice of weight $\le N/(D+1)$, while the depth-$O(D)$ encoder caps distance at $2^{O(D)}$; those two curves intersect below $4\Delta_{\max} N/\log_2 N$.
+
+\subsection{Comparison with Prior Art and Verification Scope}
+\label{sec:intro-comparison}
+
+Table~\ref{tab:comparison} and Fig.~\ref{fig:scaling} situate our results within the fast-encoding literature. Non-LDPC linear-time encoders~\cite{WillsLinZhangHsieh2026,Zhang2026,AnandGorokhovskyHritzSun2026} reach linear distance with $O(\log n)$ depth and $O(n)$ gates at the cost of growing check weights. Conversely, Zhu, Lin, Zheng, and Wang~\cite{ZhuLinZhengWang2026} achieve linear distance, optimal depth $\Theta(\log n)$, and $n_{\mathrm{anc}} = 0$ (plus single-shot decoding and Gibbs-state preparation) on asymptotically good quantum Tanner codes using iterated $2$-group extensions and in-block qubit borrowing, at gate count $n(\log n)^{1/2+o(1)}$ and large $\Delta$-dependent check weights. Our contribution complements Ref.~\cite{ZhuLinZhengWang2026} along four axes:
+(a)~\textbf{exact linear gate count $O(n)$} at optimal depth $\Theta(\log n)$ and $n_{\mathrm{anc}} = 0$;
+(b)~\textbf{explicit weight-$5$ locality} ($w_X, w_Z \le 5$, $q_X, q_Z \le 3$, $q_{\mathrm{tot}} \le 6$) via $\ConeFiveSimp$, which also drops directly onto Ref.~\cite{ZhuLinZhengWang2026} in Corollary~\ref{cor:zhu-cone5};
+(c)~\textbf{end-to-end Lean~4 formalization} of Theorem~\ref{thm:main-lean}; and
+(d)~\textbf{the universal ceiling $O(n/\log n)$} (Theorem~\ref{thm:main-A2}), explaining structurally why reaching linear distance requires leaving staircase elimination.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of quantum code families with fast unitary encoders or bounded check weight. All listed constructions are strictly in-place ($n_{\mathrm{anc}} = 0$ extra ancilla workspace beyond the $n$ physical code qubits); $(w, q)$ denotes maximum check weight and total qubit degree; $O_\Delta(1)$ denotes a large $n$-independent constant.}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}p{0.20\textwidth}cccccp{0.21\textwidth}@{}}
+\toprule
+\raggedright\textbf{Construction} & \textbf{Rate} & \textbf{Distance $d$} & \textbf{$(w, q)$} & \textbf{Gates} & \textbf{Depth} & \raggedright\textbf{Verification / Scope} \tabularnewline
+\midrule
+\raggedright 2D Surface Code~\cite{Kitaev2003,HiggottWilson2021} & $0$ ($k{=}\Theta(1)$) & $\Theta(\sqrt{n})$ & $(4, 4)$ & $O(n)$ & $O(\sqrt{n})$ & \raggedright Analytic (unconditional) \tabularnewline
+\raggedright Hypergraph Product~\cite{TillichZemor2014} & $\Theta(1)$ & $\Theta(\sqrt{n})$ & $O(1)$ & $O(n^{3/2})^\ddagger$ & $O(\sqrt{n})^\ddagger$ & \raggedright Analytic (factorwise enc.) \tabularnewline
+\raggedright Random Clifford~\cite{BrownFawzi2013,AnandGorokhovskyHritzSun2026} & $\Theta(1)$ & $\Theta(n)$ & $\Theta(n)$ & $O(n\log n)$ & $O(\log n)$ & \raggedright Analytic (probabilistic) \tabularnewline
+\raggedright Linear-Time QEC~\cite{WillsLinZhangHsieh2026,Zhang2026} & $\Theta(1)$ & $\Theta(n)$ & non-LDPC & $O(n)$ & $O(\log n)$ & \raggedright Analytic (explicit / GV) \tabularnewline
+\raggedright Good qLDPC~\cite{PanteleevKalachev2022_good,LeverrierZemor2022,DinurHsiehLinVidick2023} & $\Theta(1)$ & $\Theta(n)$ & $O_\Delta(1)$ & $O(n^2/\log n)^\dagger$ & $O(n)^\dagger$ & \raggedright Analytic (generic enc.) \tabularnewline
+\raggedright Iterated Tanner~\cite{ZhuLinZhengWang2026} & $\Theta(1)$ & $\Theta(n)$ & $O_\Delta(1)$ & $n(\log n)^{\frac12+o(1)}$ & $\Theta(\log n)$ & \raggedright Analytic (in-block borrow) \tabularnewline
+\midrule
+\raggedright\textbf{Thm.~\ref{thm:main-lean} (Raw Staircase)} & $> 1/13$ & $\Theta(n/\log^2 n)$ & $(w_0, q_0)$ & $O(n)$ & $\Theta(\log n)$ & \raggedright\textbf{Lean~4 + external checkers (cond.\ HLMRZ)} \tabularnewline
+\raggedright\textbf{Thm.~\ref{thm:main-lps} + \ref{thm:main-cone5} ($\RedCodeLPS$)} & $\Omega(\Delta_0^{-8})$ & $\Theta(n/\log^2 n)$ & $\mathbf{(5,\, 6)}$ & $\mathbf{O(n)}$ & $\mathbf{\Theta(\log n)}$ & \raggedright\textbf{Analytic + Python} \tabularnewline
+\raggedright\textbf{Cor.~\ref{cor:zhu-cone5} (\cite{ZhuLinZhengWang2026} + $\ConeFiveSimp$)} & $\Theta_\Delta(1)$ & $\Theta(n)$ & $\mathbf{(5,\, 6)}$ & $n(\log n)^{\frac12+o(1)}$ & $\Theta(\log n)$ & \raggedright\textbf{Analytic + Python} \tabularnewline
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{flushleft}
+{\footnotesize ${}^\dagger$Generic stabilizer encoding via Gaussian elimination / Patel--Markov--Hayes~\cite{CleveGottesman1997,PatelMarkovHayes2008,BravyiMaslov2021}. ${}^\ddagger$Generic factorwise Gaussian elimination on $\Theta(\sqrt{n})\times\Theta(\sqrt{n})$ classical HGP factors~\cite{TillichZemor2014} takes $O(n^{3/2})$ gates and $O(\sqrt{n})$ depth ($O(n)$ gates only when the classical factors themselves admit linear-time encoders). Note that Ref.~\cite{ZhuLinZhengWang2026} additionally proves single-shot decoding and Gibbs-state preparation (not claimed here).}
+\end{flushleft}
+\end{table*}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig01_scaling_frontier.pdf}
+\caption{Normalized asymptotic distance scaling $f(n)$ (suppressing constant prefactors). The shaded wedge above $n/\log_2 n$ is excluded for all constant-degree zero-fill-in skip-staircase lifted products (Theorem~\ref{thm:main-A2}), isolating the gap between our exact $O(n)$-gate families ($n/\log_2^2 n$, Theorems~\ref{thm:main-lean}--\ref{thm:main-lps}) and the linear-distance iterated Tanner codes of Zhu \textit{et al.}~\cite{ZhuLinZhengWang2026} ($n(\log n)^{1/2+o(1)}$ gates).}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Verification Scope and Organization}
+\label{sec:intro-org}
+
+\paragraph*{How to read this paper.}
+Readers seeking the geometric picture and main ideas should read Sections~\ref{sec:staircase} (lifted products, staircase encoding, and the concrete $20$-qubit circuit), \ref{sec:cone5} (weight-$5$ cone reduction), and~\ref{sec:impossibility} (why Abelian lifts and staircases hit hard ceilings), skipping the heavy expander estimates on a first pass. Sections~\ref{sec:lossless} and~\ref{sec:lps} supply the distance proofs from lossless vertex expanders and classical Ramanujan graphs, respectively; Section~\ref{sec:lean} describes the Lean~4 formalization; and Appendices~\ref{app:lps-pe}--\ref{app:benchmarks} collect the technical union bounds, explicit-prime certificates, and benchmark tables.
+
+To keep provenance completely transparent (Table~\ref{tab:ledger}), \emph{only} Theorem~\ref{thm:main-lean} (Sections~\ref{sec:staircase}--\ref{sec:lossless}) is formalized in Lean~4 (replayed by independent typecheckers); Theorems~\ref{thm:main-cone5} and~\ref{thm:main-lps}, Cor.~\ref{cor:zhu-cone5}, Example~\ref{ex:c4-20q}, and Appendices~\ref{app:lps-pe}--\ref{app:benchmarks} combine analytic proofs with standalone Python verification scripts; and Impossibility Theorems~\ref{thm:main-A1} and~\ref{thm:main-A2} (Section~\ref{sec:impossibility}) are self-contained analytic proofs.
+
+\begin{table*}[t]
+\centering
+\caption{Provenance map separating the Lean~4 formalization (Theorem~\ref{thm:main-lean} only), analytic proofs accompanied by Python verification scripts, and purely analytic proofs.}
+\label{tab:ledger}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}p{0.23\textwidth}cp{0.35\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\raggedright\textbf{Paper Result / Section} & \textbf{Method} & \raggedright\textbf{Primary Artifact} & \raggedright\textbf{External Hypotheses / Scope} \tabularnewline
+\midrule
+\raggedright\textbf{Theorem~\ref{thm:main-lean}} (Sec.~\ref{sec:intro-results}, \ref{sec:lossless-assembly}) & Lean~4 & \raggedright\texttt{Spec.lean} (267 non-empty lines, definitions only), \texttt{Main.lean} & \raggedright Single hypothesis \texttt{HLMRZLossless\allowbreak Factory}~\cite{HLMRZ2025} \tabularnewline
+\raggedright Prop.~\ref{prop:lean-R1} (Sec.~\ref{sec:staircase-duality}) & Lean~4 & \raggedright\texttt{Algebra/AdjointDuality.lean} (duality); \texttt{Algebra/ChainDuality.lean} (pairing) & \raggedright Unconditional (Lean~4) \tabularnewline
+\raggedright Lem.~\ref{lem:lean-L1} (Sec.~\ref{sec:staircase-elim}) & Lean~4 & \raggedright\texttt{Algebra/StaircaseElim.lean} ($K/N > 1/13$); pivot lift in \texttt{Distance/\{CycleMinimality,UpperBound\}} & \raggedright Unconditional (Rem.~\ref{rem:exact-rate}: $\le 2/17$ analytic) \tabularnewline
+\raggedright Thm.~\ref{thm:lean-T2} (Sec.~\ref{sec:staircase-encoder}) & Lean~4 & \raggedright\texttt{Encoder/CliffordEncoder.lean} + \texttt{Encoder/*.lean} & \raggedright Unconditional (Lean~4) \tabularnewline
+\raggedright Prop.~\ref{prop:lean-R2} (Sec.~\ref{sec:staircase-lightcone}) & Lean~4 & \raggedright\texttt{LightCone/DepthLowerBound.lean} + \texttt{LightCone/Propagation.lean} & \raggedright Unconditional (Lean~4) \tabularnewline
+\raggedright Prop.~\ref{prop:lean-P1} (Sec.~\ref{sec:lossless-maps}) & Lean~4 & \raggedright\texttt{Expander/AlignedLevels.lean} ($\alpha_0 |G| \ge 1$ in \texttt{Main.lean}) & \raggedright Conditional on \texttt{HLMRZLossless\allowbreak Factory} \tabularnewline
+\raggedright Lem.~\ref{lem:lean-F12}, Thm.~\ref{thm:lean-T3} (Sec.~\ref{sec:lossless-clean}) & Lean~4 & \raggedright\texttt{Distance/LocalCleaning.lean} + \texttt{Distance/Local*.lean} & \raggedright Unconditional (Lean~4) \tabularnewline
+\raggedright Thm.~\ref{thm:lean-T4} (Sec.~\ref{sec:lossless-global}) & Lean~4 & \raggedright\texttt{Distance/GlobalDistance.lean} + \texttt{GlobalLowerBound}, \texttt{UpperBound} & \raggedright Unconditional (Lean~4) \tabularnewline
+\midrule
+\raggedright Ex.~\ref{ex:c4-20q} \& App.~\ref{app:benchmarks} ($C_4, Q_8, C_2$) & Python & \raggedright\texttt{verify\_algebra\_\allowbreak and\_finite\_\allowbreak examples.py} & \raggedright $+1$ tableau, $2^{20}$ statevec., meet-in-the-middle (MITM) \tabularnewline
+\raggedright\textbf{Theorem~\ref{thm:main-lps}} (Sec.~\ref{sec:lps}, App.~\ref{app:lps-pe}) & Python & \raggedright\texttt{verify\_\{spectral,\allowbreak psl2\_indexing,\allowbreak constituents\_\allowbreak puncturing\}.py} & \raggedright LPS~\cite{LubotzkyPhillipsSarnak1988} + 2 fixed existential seeds \tabularnewline
+\raggedright\textbf{Theorem~B.1} (App.~\ref{app:explicit-primes}) & Python & \raggedright\texttt{certify\_explicit\_\allowbreak primes.py} & \raggedright Zero floating-point + Pratt certs (6 primes) \tabularnewline
+\raggedright\textbf{Theorem~\ref{thm:main-cone5}}, Cor.~\ref{cor:zhu-cone5} (Sec.~\ref{sec:cone5}) & Python & \raggedright\texttt{verify\_cone5.py} (347 graphs + 11 codes) & \raggedright Analytic proof + finite-code checks \tabularnewline
+\midrule
+\raggedright\textbf{Theorem~\ref{thm:main-A1}} (Sec.~\ref{sec:imp-A1}) & Analytic & \raggedright Self-contained proof (Sec.~\ref{sec:imp-A1}) & \raggedright Applies Lubotzky--Weiss Abelian barrier~\cite{LubotzkyWeiss1993} to cascades \tabularnewline
+\raggedright\textbf{Theorem~\ref{thm:main-A2}} (Sec.~\ref{sec:imp-A2}) & Analytic & \raggedright Self-contained proof (Sec.~\ref{sec:imp-A2}) & \raggedright Unconditional (zero external assumptions) \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}

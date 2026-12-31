@@ -1,0 +1,68 @@
+% =============================================================================
+% sections/sec07_lean_verification.tex — Section VII: Lean 4 Formalization
+% =============================================================================
+\section{Lean~4 Formalization}
+\label{sec:lean}
+
+Non-Abelian lifted-product proofs are notoriously sensitive to subtle sign flips, left-versus-right action mismatches, integer-division truncation, and empty-set edge cases. To rule out those risks for our core theorem (Theorem~\ref{thm:main-lean}, Sections~\ref{sec:staircase}--\ref{sec:lossless}), we formalized its proof end-to-end in Lean~4~\cite{MouraUllrich2021} (\texttt{v4.36.0}, Mathlib4 commit \texttt{fc4f59e5}, using Lean~4's \texttt{module} system with \texttt{autoImplicit = false} so typos cannot silently introduce variables), archived alongside this preprint in the companion repository~\cite{Bevins2026_lean4}. By reusing standard Mathlib4 definitions for group algebras, matrices, complex inner products, unitary groups, Hall's Marriage Theorem, and Dirichlet's theorem on primes, the self-contained specification file \texttt{FastQLDPC/Spec.lean} reduces to \textbf{267 non-empty lines of definitions and theorem statements, with zero proof scripts} (Table~\ref{tab:pollack}).
+
+\subsection{34-File Topic-Organized Structure}
+\label{sec:lean-arch}
+
+The repository uses Lean~4's \texttt{module} system across \textbf{34 files}: \textbf{31 modules} under \texttt{FastQLDPC/}, the entrypoint \texttt{FastQLDPC.lean}, and the \texttt{lake comparator} pair \texttt{Challenge.lean} ($279$ lines, Mathlib-only) and \texttt{Solution.lean} ($11$ lines), grouped by mathematical topic with no monolithic files (largest module: $324$ non-empty lines):
+\begin{itemize}
+\item \textbf{Specification (\texttt{FastQLDPC/Spec.lean}):} $276$ total lines (\textbf{$267$ non-empty lines}, $198$ code lines, $16{,}126$ bytes, and \textbf{$0$ proof tactics}). It defines $\Ftwo[G]$, lifted products $\LP_G(H_1, H_2)$, attained CSS distances, check weights and degrees, the $N$-qubit state space, the exact $+1$ CSS code space, disjoint gate layers, the zero-workspace encoder condition, the explicit hypothesis \texttt{HLMRZLosslessFactory}, and the main theorem statement \texttt{MainTheorem}.
+\item \textbf{Algebra (\texttt{Algebra/*.lean}, 5 files):} group-algebra weights, staircase definitions, cyclic-trace adjoint duality (Proposition~\ref{prop:lean-R1}), fill-in-free staircase elimination (Lemma~\ref{lem:lean-L1}), and matrix realizations of shears.
+\item \textbf{Encoder (\texttt{Encoder/*.lean}, 9 files):} unitary gate algebra, K\"onig bipartite edge coloring, bounded LDPC locality, Bell/Hadamard preparation, staircase CNOT compilation, and Theorem~\ref{thm:lean-T2}.
+\item \textbf{Light cone (\texttt{LightCone/*.lean}, 2 files):} Heisenberg Pauli-span propagation and the causal depth lower bound (Proposition~\ref{prop:lean-R2}).
+\item \textbf{Expander (\texttt{Expander/AlignedLevels.lean}, 1 file):} asymmetric calibration, Dirichlet common-prime selection, and width alignment (Proposition~\ref{prop:lean-P1}).
+\item \textbf{Distance and main theorem (\texttt{Distance/*.lean}, 12 files, plus \texttt{Main.lean}):} local unique-neighbor and Hall cleaning (Lemma~\ref{lem:lean-F12} and Theorem~\ref{thm:lean-T3}), block-diagonal cell lifting, global minimal-cycle contraction and terminal-pyramid upper bound (Theorem~\ref{thm:lean-T4}), and the assembly of Theorem~\ref{thm:main-lean} in \texttt{Main.lean} ($6{,}097$ non-empty lines of proof and library code; $6{,}364$ across all $31$ modules in \texttt{FastQLDPC/}).
+\end{itemize}
+
+As summarized in Table~\ref{tab:ledger}, only \textbf{1 of 7 main intermediate results} (Proposition~\ref{prop:lean-P1}, \texttt{Expander/AlignedLevels.lean}) depends on \texttt{HLMRZLosslessFactory}; the other six---Propositions~\ref{prop:lean-R1} and~\ref{prop:lean-R2}, Lemma~\ref{lem:lean-L1}, and Theorems~\ref{thm:lean-T2}, \ref{thm:lean-T3}, and~\ref{thm:lean-T4}---are unconditional Lean~4 theorems.
+
+\subsection{Inspecting the Specification File}
+\label{sec:lean-pollack}
+
+By \emph{Pollack's Principle}~\cite{Pollack1998}, a machine-checked proof guarantees that the declared theorem follows logically from the definitions in its statement; auditing the formalization therefore reduces to checking that \texttt{FastQLDPC/Spec.lean} (mirrored verbatim in \texttt{Challenge.lean} as the statement file for \texttt{lake comparator}) faithfully captures Theorem~\ref{thm:main-lean}. Table~\ref{tab:pollack} summarizes every section of \texttt{Spec.lean}, whose final statement \texttt{MainTheorem} (\texttt{L249--L272}) matches Theorem~\ref{thm:main-lean} clause-for-clause: (1)~$N < 13 K$, (2)~$c_1 N \le d_\alpha (\log_2 N)^2 \le c_2 N$ with explicit minimizing operators, (3)~bounded $+1$-sign check weights and qubit degree $(w_0, q_0)$, (4)~a depth-$\le c_3 \log_2 N$, gate-$\le c_4 N$, $n_{\mathrm{anc}} = 0$ Clifford encoder $U$, and (5)~$2^t \ge \min(d_X, d_Z)$ over arbitrary depth-$t$ $U(2)/U(4)$ circuits $V$ and arbitrary logical-qubit placements \texttt{loc'} (\texttt{Spec.lean:270}). Three properties make inspection straightforward:
+\begin{enumerate}
+\item \emph{No truncation or vacuous minima:} All algebraic, matrix, inner-product, unitary, and neighborhood definitions reuse Mathlib4 directly, with zero proof code in \texttt{Spec.lean}. Every inequality avoids natural-number division or subtraction rounding: group order reads $2|G(q)| + q = q^3$, rate reads $N < 13 K$, and distance bounds read $c_1 N \le d_\alpha (\log_2 N)^2 \le c_2 N$ in $\R$. Because Lean defines the infimum of the empty set of natural numbers to be $0$, both distance predicates require an explicit nontrivial operator witness alongside minimality.
+\item \emph{Isolated expander hypothesis:} Lines~223--238 mirror Theorem~2.2, Section~3, and Appendix~A of Hsieh \textit{et al.}~\cite{HLMRZ2025} clause by clause: finite groups $G(q)$ obeying $2|G(q)| + q = q^3$ (Section~3, slightly weaker and cleaner than demanding an explicit $\PSL_2(\Fq)$ isomorphism); universal regime quantifiers $(\varepsilon, \beta_{\mathrm{ar}}) \mapsto (r, d_0)$ and biregular $(1 - \varepsilon)$ two-sided lossless vertex expansion (Theorem~2.2); balanced multiplicities $D_L d_{L, g} = D_R d_{R, g}$ for square ($1{:}1$) and $2{:}1$ level maps (Appendix~A); and common arithmetic-progression primes $q \equiv 1 \pmod{4 \prod p}$ (Lemmas~2.8, 4.8, and~4.10). That hypothesis mentions \emph{no} CSS codes, staircases, Clifford circuits, Hilbert spaces, or distances. Classical polynomial-time compilation and prime-gap density sit outside \texttt{MainTheorem} (proved in Section~\ref{sec:lps-assembly}).
+\item \emph{Structural alignment (cf.\ Ref.~\cite{BastounisCircelliHansen2026}):} As emphasized by Bastounis, Circelli, and Hansen~\cite{BastounisCircelliHansen2026}, a compiled Lean~4 proof does not certify a natural-language paper if the two diverge in statement strength or intermediate strategy. Every intermediate proof in Sections~\ref{sec:staircase}--\ref{sec:lossless} matches its corresponding \texttt{FastQLDPC/} module: the two-subcircuit encoder conjugation of Theorem~\ref{thm:lean-T2} (\texttt{Encoder/CliffordEncoder.lean}), the self-contained $Z_{q_0}$ diagonal light-cone proof of Proposition~\ref{prop:lean-R2} (\texttt{LightCone/DepthLowerBound.lean}), the $w_{\uparrow} = 1$ guard and integer potential $\Phi$ of Lemma~\ref{lem:lean-F12}--Theorem~\ref{thm:lean-T3} (\texttt{Distance/LocalHall.lean}, \texttt{Distance/LocalCleaning.lean}), and the global minimal-cycle contraction with bipartition-swapped adjoint dual of Theorem~\ref{thm:lean-T4} (\texttt{Distance/GlobalLowerBound.lean}, \texttt{Distance/LosslessCells.lean}). A detailed correspondence table appears in \texttt{docs/formalization.md} of Ref.~\cite{Bevins2026_lean4}.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Section-by-section summary of \texttt{FastQLDPC/Spec.lean} ($267$ non-empty lines, definitions only, LF SHA-256 \texttt{27fda30f7c3ae4bfa3557e66a81241dd\allowbreak de4277ad8e2a351daf23c3788152ea7a}) and its explicit hypothesis \texttt{HLMRZLosslessFactory}.}
+\label{tab:pollack}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}p{0.21\textwidth}p{0.34\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\raggedright\textbf{\texttt{Spec.lean} Section (Lines)} & \raggedright\textbf{Key Formalized Definitions} & \raggedright\textbf{Mathlib Primitives \& Anti-Vacuity Guard} \tabularnewline
+\midrule
+\raggedright Group algebra (\texttt{L30--L42}) & \raggedright\texttt{GroupAlg}, \texttt{instStar\allowbreak GroupAlg}, \texttt{RMat}, \texttt{matWt} & \raggedright\texttt{MonoidAlgebra (ZMod 2) G}, \texttt{mapDomain ($\cdot^{-1}$)} (sends $g \mapsto g^{-1}$ for $a^*$), \texttt{Matrix}, \texttt{Finsupp.\allowbreak support.card}. \tabularnewline
+\raggedright Lifted products (\texttt{L43--L101}) & \raggedright\texttt{lpDel1/2}, \texttt{lpCobdry1/2}, \texttt{HasX/ZDistance}, \texttt{HasBounded\allowbreak Locality} & \raggedright\texttt{conjTranspose} (${}^{\mathsf{H}}$, using \texttt{instStar\allowbreak GroupAlg}); $\partial_1 \partial_2 = 0$ proved in \texttt{Algebra/}; attained minima (no empty \texttt{sInf}). \tabularnewline
+\raggedright Quantum space (\texttt{L104--L127}) & \raggedright\texttt{QState N}, \texttt{pauliX/ZOp}, \texttt{InPlusOne\allowbreak CodeSpace} & \raggedright\texttt{Euclidean\allowbreak Space $\C$}, \texttt{dotProduct}; exact $+1$ eigenspace for $+X(\partial_2 W), +Z(\partial_1^{\mathsf{T}} V)$. \tabularnewline
+\raggedright Circuits (\texttt{L128--L171}) & \raggedright\texttt{LocalGate}, \texttt{GateLayer}, \texttt{TwoQubitCircuit}, \texttt{IsClifford\allowbreak Circuit} & \raggedright\texttt{Matrix.\allowbreak unitaryGroup}; \texttt{Pairwise Disjoint} layers; 4-line $\{H, S, \CNOT\}$ predicate ($0$ inline proofs). \tabularnewline
+\raggedright Encoder (\texttt{L172--L187}) & \raggedright\texttt{padZero}, \texttt{IsZeroWorkspace\allowbreak Encoder} & \raggedright Maps into $+1$ code space, surjects onto it, preserves \texttt{inner $\C$} on \texttt{QState K}. \tabularnewline
+\raggedright Expander hypothesis (\texttt{L190--L239}) & \raggedright\texttt{FreeGBipartite\allowbreak Graph}, \texttt{IsTwoSided\allowbreak Lossless}, \texttt{HLMRZLossless\allowbreak Factory} & \raggedright\texttt{Finset.biUnion}; pure graph/group expander hypothesis ($2|G|+q=q^3$); zero QEC/circuit terms. \tabularnewline
+\raggedright Main theorem (\texttt{L242--L273}) & \raggedright\texttt{MainTheorem} (Theorem~\ref{thm:main-lean}) & \raggedright Division-free $N < 13K$, $\Theta(N/\log_2^2 N)$, $(w_0, q_0)$, $U$, and $\forall V,\, 2^t \ge \min(d_X, d_Z)$. \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Independent Kernel Replays and Python Verification}
+\label{sec:lean-replay}
+
+Continuous integration in Ref.~\cite{Bevins2026_lean4} checks the formalization automatically on every commit:
+\begin{itemize}
+\item \textbf{Clean build and forbidden-declaration scan:} All $34$ Lean files use Lean~4's \texttt{module} system and compile with $0$ errors and $0$ warnings (apart from the unproved theorem statement in \texttt{Challenge.lean}). The $33$ proof and library files contain $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{opaque}, \texttt{implemented\_by}, or \texttt{unsafe} outside comments.
+\item \textbf{Standard axiom footprint:} \texttt{\#print axioms FastQLDPC.main\_theorem} depends strictly on Lean's three standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]} (zero custom global axioms).
+\item \textbf{Independent kernel and Comparator replays:} Beyond Lean~\texttt{v4.36.0}'s native kernel, CI replays \texttt{FastQLDPC} with \texttt{leanchecker --fresh}, checks \texttt{Solution.lean} against \texttt{Challenge.lean} via \texttt{lake comparator} (inside \texttt{bwrap}) using the Lean default kernel, \texttt{con-ron} ($26{,}645$ declarations accepted), and \texttt{nanoda}, and replays \texttt{FastQLDPC.main\_theorem}'s closed transitive cone directly in Rust \texttt{nanoda} ($28{,}137$ declarations, $0$ typechecker errors, permitting strictly the three standard axioms).
+\end{itemize}
+
+Separately, all computational checks for Sections~\ref{sec:staircase-worked}, \ref{sec:lps}, \ref{sec:cone5}, and Appendices~\ref{app:lps-pe}--\ref{app:benchmarks} are reproduced by six standalone Python scripts in \texttt{python\_verification/} of Ref.~\cite{Bevins2026_lean4}, clearly separated from the Lean~4 formalization. All six run in CI with exit code~$0$ under \texttt{python3 -B -W error}, with zero dependence on \textsc{Stim}~\cite{Gidney2021_Stim} or floating-point certificate arithmetic (commands in Appendix~\ref{app:bench-repro}).
+
+\paragraph*{AI-assisted discovery and human audit.}
+The staircase-and-cone construction originated during an exploratory multi-agent Gemini~4 Neon workflow steered by the authors along the $[[n, k, d; w, T]]$ frontier for Problem~\texttt{op\_ad474bf3083462b6}~\cite{QIQCOP_weight4,WeiHanHeLiLiu2026}, and the same workflow assisted with Lean~4 proof search and refactoring. The human authors audited \texttt{FastQLDPC/Spec.lean}, \texttt{Challenge.lean}, and the proof-route correspondence documented in \texttt{docs/formalization.md}, and assume full responsibility for all mathematical and formal claims.
