@@ -40,12 +40,12 @@ All encoders below are strictly in-place ($n_{\mathrm{anc}} = 0$ extra ancillae 
 | Construction | $k$ | $d$ | $w$ | $q$ | Depth | Gates | Scope |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 2D Surface Code ([Kitaev 2003](https://doi.org/10.1016/S0003-4916(02)00018-0); [Higgott et al. 2021](https://arxiv.org/abs/2002.00362)) | $\Theta(1)$ | $\Theta(n^{1/2})$ | $4$ | $4$ | $O(n^{1/2})$ | $O(n)$ | Analytic (qLDPC) |
-| Hypergraph Product ([Tillich–Zémor 2014](https://arxiv.org/abs/0903.0566)) | $\Theta(n)$ | $\Theta(n^{1/2})$ | $O(1)$ | $O(1)$ | $O(n^{1/2})$§ | $O(n^{3/2})$§ | Analytic (factorwise) |
+| Hypergraph Product ([Tillich–Zémor 2014](https://arxiv.org/abs/0903.0566)) | $\Theta(n)$ | $\Theta(n^{1/2})$ | $O(1)$ | $O(1)$ | $O(n^{1/2})$§ | $O(n^{3/2})$§ | Analytic (HGP enc.) |
 | Random Clifford ([Brown–Fawzi 2013](https://arxiv.org/abs/1312.7646); [Anand et al. 2026](https://arxiv.org/abs/2608.18536)) | $\Theta(n)$ | $\Theta(n)$ | $\Theta(n)$ | $\Theta(n)$ | $O(\log_2\thinspace n)$ | $O(n\thinspace \log_2\thinspace n)$ | Analytic (non-LDPC) |
 | Linear-Time QEC ([Wills–Lin–Zhang–Hsieh 2026](https://arxiv.org/abs/2603.04543); [Zhang 2026](https://arxiv.org/abs/2610.01277)) | $\Theta(n)$ | $\Theta(n)$ | non-LDPC | non-LDPC | $O(\log_2\thinspace n)$ | $O(n)$ | Analytic (non-LDPC) |
 | Good qLDPC ([Panteleev–Kalachev 2022](https://arxiv.org/abs/2111.03654); [Leverrier–Zémor 2022](https://arxiv.org/abs/2202.13641); [Dinur et al. 2023](https://arxiv.org/abs/2206.07750)) | $\Theta(n)$ | $\Theta(n)$ | $O_\Delta(1)$ | $O_\Delta(1)$ | $O(n)$† | $O(n^2 / \log_2\thinspace n)$† | Analytic (generic enc.) |
 | Iterated Quantum Tanner ([Zhu–Lin–Zheng–Wang 2026](https://arxiv.org/abs/2612.26879)) | $\Theta(n)$ | $\Theta(n)$ | $O_\Delta(1)$ | $O_\Delta(1)$ | $\Theta(\log_2\thinspace n)$ | $n (\log_2\thinspace n)^{1/2 + o(1)}$ | Analytic (in-block borrow)‡ |
-| **Theorem 1** (Raw Staircase, this work) | $> n / 13$ | $\Theta(n / \log_2^2\thinspace n)$ | $w_0 = O(1)$ | $q_0 = O(1)$ | $\Theta(\log_2\thinspace n)$ | $O(n)$ | **Lean 4** (cond. HLMRZ) |
+| **Theorem 1** (Raw Staircase, this work) | $> n / 13$ | $\Theta(n / \log_2^2\thinspace n)$ | $w_0$ | $q_0$ | $\Theta(\log_2\thinspace n)$ | $O(n)$ | **Lean 4** (cond. HLMRZ) |
 | **Theorems 3 + 2** (LPS + $\mathrm{Cone}_5^{\mathrm{simp}}$, this work) | $\Omega(\Delta_0^{-8} n)$ | $\Theta(n / \log_2^2\thinspace n)$ | $\le 5$ | $\le 6$ | $\Theta(\log_2\thinspace n)$ | $O(n)$ | Analytic + Python |
 | **Corollary V.2** ([Zhu et al.](https://arxiv.org/abs/2612.26879) + $\mathrm{Cone}_5^{\mathrm{simp}}$, this work) | $\Theta_\Delta(n)$ | $\Theta(n)$ | $\le 5$ | $\le 6$ | $\Theta(\log_2\thinspace n)$ | $n (\log_2\thinspace n)^{1/2 + o(1)}$ | Analytic + Python |
 
